@@ -5,7 +5,7 @@ import { translateMessage, formatDate, relativeTime, richText, useT, type Locale
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
 import { graphQuery } from '~/lib/api';
-import { Activity, ArrowLeftRight, BarChart3, Bell, Check, Compass, Eye, Fingerprint, Info, KeyRound, LayoutGrid, LogOut, Plus, ShieldCheck, Sparkles, Trash2, Users, Volume2, VolumeX, Inbox, Mail, MessageSquarePlus, Gamepad2, Landmark, History, Printer, Scale, ServerCog, FileDown } from 'lucide-react';
+import { Activity, ArrowLeftRight, BarChart3, Bell, Check, Compass, Eye, Fingerprint, Info, KeyRound, LayoutGrid, LogOut, Map as MapIcon, Plus, ShieldCheck, Sparkles, Trash2, Users, Volume2, VolumeX, Inbox, Mail, MessageSquarePlus, Gamepad2, Landmark, History, Printer, Scale, ServerCog, FileDown } from 'lucide-react';
 import { aiAttentionQuery } from '~/lib/ai/background.functions';
 import { publicInstanceQuery } from '~/lib/operator/operator.functions';
 import { updateDotQuery } from '~/lib/operator/insight.functions';
@@ -21,7 +21,8 @@ import { MySingleSignOn } from './signin/SingleSignOn';
 import { fetchRemindersAvailable } from '~/lib/reminders.functions';
 import { newsCountQuery } from '~/lib/history.functions';
 import '~/components/history/history.css';
-import { setPref, THEMES } from '~/lib/prefs';
+import { setPref, THEMES, usePref } from '~/lib/prefs';
+import { MAP_BG_PREF } from '~/lib/map-tiles';
 import { ROLES, can } from '~/lib/roles';
 import { openFeedback } from './feedback/FeedbackHost';
 import { Portrait } from './Portrait';
@@ -114,6 +115,9 @@ export function AccountMenu({ familyName }: { familyName?: string }) {
   const theme = useTheme();
   const [sound, toggleSound] = useSound();
   const shadows = useSharesShadows();
+  const mapTiles = instance.data?.mapTiles ?? null;
+  const mapPref = usePref(MAP_BG_PREF);
+  const osmMap = !!mapTiles && mapPref === 'osm';
 
   // Close on Escape (only when this is the top layer) or a press outside; focus moves into the menu.
   useEffect(() => {
@@ -265,6 +269,22 @@ export function AccountMenu({ familyName }: { familyName?: string }) {
               {tree && m && (
                 <button role="menuitem" className="acct-item" onClick={() => { setOpen(false); openTours(); }}>
                   <Compass size={17} /> {t('tour.menu')} </button>
+              )}
+              {mapTiles && (
+                <button
+                  role="menuitemcheckbox"
+                  aria-checked={osmMap}
+                  aria-describedby={`${id}-mapbg`}
+                  className="acct-item acct-shadows"
+                  onClick={() => setPref(MAP_BG_PREF, osmMap ? null : 'osm')}
+                >
+                  <MapIcon size={17} aria-hidden />
+                  <span>
+                    <span>{t('places.osmSetting')}</span>
+                    <small id={`${id}-mapbg`}>{mapTiles.osm ? t('places.osmSettingHint') : t('places.osmSettingCustomHint', { host: mapTiles.host })}</small>
+                  </span>
+                  <span className="acct-check" aria-hidden>{osmMap ? <Check size={16} /> : null}</span>
+                </button>
               )}
               {steward && (
                 <button role="menuitem" className="acct-item" onClick={() => { setOpen(false); openFeedback(); }}>

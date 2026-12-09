@@ -74,4 +74,7 @@ export default {
   "atlas.fold_short": "收起",
   "atlas.close_chronicle": "关闭编年史",
   "atlas.show_earlier": "显示更早的年份",
+  "atlas.osm": "街道",
+  "atlas.osm_title": "OpenStreetMap 背景（从 OpenStreetMap 加载地图瓦片）",
+  "atlas.osm_custom_title": "街道地图背景（从 {host} 加载瓦片）",
 } satisfies Strings<typeof en, "zh-Hans">;

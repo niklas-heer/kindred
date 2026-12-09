@@ -74,4 +74,7 @@ export default {
   "atlas.fold_short": "Fechar",
   "atlas.close_chronicle": "Fechar a crônica",
   "atlas.show_earlier": "Ver anos anteriores",
+  "atlas.osm": "Ruas",
+  "atlas.osm_title": "Fundo do OpenStreetMap (carrega blocos de mapa do OpenStreetMap)",
+  "atlas.osm_custom_title": "Fundo de mapa de ruas (carrega blocos de {host})",
 } satisfies Strings<typeof en, "pt-BR">;

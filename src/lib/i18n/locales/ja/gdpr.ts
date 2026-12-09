@@ -163,4 +163,5 @@ export default {
   "gdpr.accept_agreement": "家族のためのデータ処理契約に同意します",
   "gdpr.read_agreement": "データ処理契約を読む",
   "gdpr.notice_reach": "この通知はメールで世話役{total}人のうち{reached}人に届きました。",
+  "gdpr.sub_map_tiles": "任意の地図タイル（OpenStreetMap）",
 } satisfies Strings<typeof en, "ja">;

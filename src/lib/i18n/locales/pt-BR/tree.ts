@@ -298,4 +298,13 @@ export default {
   "firstrun.near_the_centre": "Pessoas perto do centro da árvore",
   "firstrun.nobody_by_that_name_yet_try_a_nickname_or_browse_for_now": "Ninguém com esse nome ainda. Tente um apelido, ou apenas olhe por ora.",
   "firstrun.living": "em vida",
+  "places.mapBackground": "Fundo do mapa",
+  "places.mapOffline": "Off-line",
+  "places.mapOsm": "OpenStreetMap",
+  "places.mapCustom": "Mapa de ruas",
+  "places.osmSetting": "Fundo do OpenStreetMap",
+  "places.osmSettingHint": "Ruas e povoados detalhados nos mapas. Carrega blocos do OpenStreetMap.",
+  "places.osmSettingCustomHint": "Ruas e povoados detalhados nos mapas. Carrega blocos de {host}.",
+  "places.osmAttribution": "© Colaboradores do OpenStreetMap",
+  "places.customAttribution": "Blocos de mapa: {host}",
 } satisfies Strings<typeof en, "pt-BR">;

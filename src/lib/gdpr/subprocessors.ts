@@ -3,6 +3,7 @@
 // (docs/gdpr.md). Each entry names the service, what it does here, where it processes and its own privacy page; the operator's
 // privacy policy says the rest. Nothing here contacts a service.
 import { addressLookupOn } from '../address-lookup.server.ts';
+import { parseMapTilesConfig, type MapTileConfig } from '../map-tiles.ts';
 import { vapidFrom } from '../reminders.server.ts';
 import { store, onWorkers } from '../store/index.ts';
 import { turnstileKeys } from '../operator/settings.server.ts';
@@ -52,6 +53,8 @@ export interface Configuration {
   turnstile: boolean;
   /** How the server sends email (src/lib/email/), when it does: the provider, Mailgun's region, an SMTP server's name. */
   mail?: { provider: 'resend' | 'postmark' | 'mailgun' | 'smtp'; region?: 'us' | 'eu'; host?: string } | null;
+  /** Optional raster map tiles (OpenStreetMap by default, or custom KINDRED_MAP_TILES; null when off). */
+  mapTiles?: MapTileConfig | null;
 }
 
 /**
@@ -71,6 +74,7 @@ export async function configuration(read: Read = fromEnv, env: Record<string, st
     push: !!vapidFrom(read),
     turnstile: !!turnstileKeys(env),
     mail: await mailUsed(),
+    mapTiles: parseMapTilesConfig(env.KINDRED_MAP_TILES),
   };
 }
 
@@ -85,6 +89,11 @@ export function subprocessorsOf(c: Configuration): Subprocessor[] {
   if (c.turnstile) out.push({ id: 'turnstile', name: 'Cloudflare Turnstile', purpose: 'turnstile', where: 'global', url: 'https://www.cloudflare.com/turnstile-privacy-policy/' });
   for (const p of c.aiProviders) out.push(AI[p]!);
   if (c.addressLookup) out.push({ id: 'photon', name: 'komoot GmbH (Photon)', purpose: 'address', where: 'DE', url: 'https://www.komoot.com/privacy' });
+  if (c.mapTiles) {
+    out.push(c.mapTiles.osm
+      ? { id: 'openstreetmap', name: 'OpenStreetMap Foundation', purpose: 'map_tiles', where: 'UK', url: 'https://osmfoundation.org/wiki/Privacy_Policy' }
+      : { id: 'map-tiles', name: `Map tiles: ${c.mapTiles.host}`, purpose: 'map_tiles', where: 'global', url: '' });
+  }
   if (c.githubArchive) out.push({ id: 'github', name: 'GitHub, Inc.', purpose: 'archive', where: 'US', url: 'https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement' });
   if (c.mail) out.push(MAIL[c.mail.provider](c.mail));
   if (c.push) out.push({ id: 'push', name: 'Web Push services of the browsers (Google, Mozilla, Apple, Microsoft)', purpose: 'push', where: 'global', url: 'https://developer.mozilla.org/docs/Web/API/Push_API' });

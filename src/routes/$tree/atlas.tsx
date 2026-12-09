@@ -9,7 +9,7 @@
 // the camera glides when it changes.
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { geoGraticule10, geoNaturalEarth1, geoPath, type GeoPermissibleObjects } from 'd3-geo';
+import { geoGraticule10, geoMercator, geoNaturalEarth1, geoPath, type GeoPermissibleObjects } from 'd3-geo';
 import {
   ArrowLeft, ChevronDown, Expand, ChevronUp, Gauge, Layers, List, Map as MapIcon, Pause, Play, Route as RouteIcon, ScrollText, Shield, Shrink, X,
 } from 'lucide-react';
@@ -21,10 +21,12 @@ import { z } from 'zod';
 import { GameIcon } from '~/components/GameIcon';
 import { compareText, richText, translate, useT, type Key, type Locale, type Translator } from '~/lib/i18n';
 import { Arms } from '~/components/Heraldry';
+import { MapAttribution, MapTiles, useMapTiles } from '~/components/MapTiles';
 import type { House } from '~/lib/types';
 import { Portrait } from '~/components/Portrait';
 import { useFamily, useTreeId } from '~/lib/family';
 import { displayName, lifespan, parents, yearOf } from '~/lib/graph';
+import { maxTileScale, type MapTileConfig } from '~/lib/map-tiles';
 import { play } from '~/lib/sfx';
 import type { GPerson, Place } from '~/lib/types';
 import { eventPlacesQuery } from '~/lib/events.functions';
@@ -164,6 +166,7 @@ function Atlas() {
   const [feedLimit, setFeedLimit] = useState(300);
   const [moves, setMoves] = useState(true);
   const [heraldry, setHeraldry] = useState(false);
+  const { tiles: mapTiles, osm, setBg } = useMapTiles();
   useEffect(() => { setYear(null); setPlaying(false); }, [mode, tree]);
 
   // Replay, paced by events rather than years: busy centuries get the time they need (15–60 s).
@@ -340,7 +343,7 @@ function Atlas() {
   const countText = `${tr('atlas.count_text', { total, what: tr(what), places: tr('atlas.places_n', { count: pins.length }) })}${cursor < y1 ? tr('atlas.by_year', { year: cursor }) : ''}`;
 
   return (
-    <div className={`atlas${showFeed ? ' feed-on' : ''}${listOpen ? ' list-open' : ''}${feedFolded ? ' feed-folded' : ''}`} ref={atlasEl}>
+    <div className={`atlas${showFeed ? ' feed-on' : ''}${listOpen ? ' list-open' : ''}${feedFolded ? ' feed-folded' : ''}${osm ? ' osm-on' : ''}`} ref={atlasEl}>
       <aside className="atlas-side panel" ref={sideEl} aria-label={tr('atlas.places')}>
         {/* On a narrow screen: the sheet's handle, folding the list away to show the map. */}
         <button className="atlas-handle" data-tour="atlas-handle" aria-expanded={listOpen} onClick={() => setListOpen((o) => !o)}>
@@ -410,6 +413,7 @@ function Atlas() {
           playing={playing}
           free={free}
           mode={mode}
+          mapTiles={osm ? mapTiles : null}
         />
       </div>
 
@@ -438,6 +442,17 @@ function Atlas() {
             {(mode === 'births' || mode === 'all') && (
               <button className="btn atlas-tool" aria-pressed={moves} onClick={() => setMoves((m) => !m)} aria-label={tr('atlas.moves')} title={tr('atlas.moves_title')}>
                 <RouteIcon size={16} aria-hidden /> <span className="tb-label">{tr('atlas.moves')}</span>
+              </button>
+            )}
+            {mapTiles && (
+              <button
+                className="btn atlas-tool"
+                aria-pressed={osm}
+                onClick={() => setBg(osm ? 'offline' : 'osm')}
+                aria-label={tr('atlas.osm')}
+                title={mapTiles.osm ? tr('atlas.osm_title') : tr('atlas.osm_custom_title', { host: mapTiles.host })}
+              >
+                <MapIcon size={16} aria-hidden /> <span className="tb-label">{tr('atlas.osm')}</span>
               </button>
             )}
           </div>
@@ -597,7 +612,7 @@ function corePlaces(places: Place[], weight: Map<string, number>): Place[] {
   return core.length >= 2 ? core : places;
 }
 
-function WorldMap({ places, weight, pins, arcs, selected, onSelect, rings, heraldry, recent, playing, free, mode }: {
+function WorldMap({ places, weight, pins, arcs, selected, onSelect, rings, heraldry, recent, playing, free, mode, mapTiles }: {
   recent: ReadonlySet<string>;
   places: Place[];
   /** Events per place, all kinds and years: the opening view frames the busiest 80%. */
@@ -612,7 +627,10 @@ function WorldMap({ places, weight, pins, arcs, selected, onSelect, rings, heral
   playing: boolean;
   free: Free;
   mode: Mode;
+  /** Non-null when the reader chose the OpenStreetMap / raster tile background. */
+  mapTiles: MapTileConfig | null;
 }) {
+  const osm = !!mapTiles;
   const host = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 1100, h: 800, measured: false });
   const [world, setWorld] = useState<World | null>(null);
@@ -630,10 +648,17 @@ function WorldMap({ places, weight, pins, arcs, selected, onSelect, rings, heral
   }, []);
 
   // The projection, fitted to the family's places in a fixed frame (screen fitting is the camera's job).
+  // Natural Earth for the offline vector map; Web Mercator in the same FRAME for slippy map tiles.
   const { projection, bounds, coreBounds, beyond } = useMemo(() => {
-    const p = geoNaturalEarth1();
+    const p = osm
+      ? geoMercator().scale(FRAME / (2 * Math.PI)).translate([FRAME / 2, FRAME / 2])
+      : geoNaturalEarth1();
     const pts = places.map((pl) => [pl.lng, pl.lat]);
     if (!pts.length) {
+      if (osm) {
+        const b: [[number, number], [number, number]] = [[0, 120], [FRAME, FRAME - 120]];
+        return { projection: p, bounds: b, coreBounds: b, beyond: new Set<string>() };
+      }
       p.fitSize([FRAME, FRAME / 2], { type: 'Sphere' });
       const b = geoPath(p).bounds({ type: 'Sphere' });
       return { projection: p, bounds: b, coreBounds: b, beyond: new Set<string>() };
@@ -643,12 +668,12 @@ function WorldMap({ places, weight, pins, arcs, selected, onSelect, rings, heral
     const clampLat = (y: number) => Math.max(-85, Math.min(85, y));
     const around = (ps: Place[]) => ({ type: 'MultiPoint' as const, coordinates: ps.flatMap((pl) => [[clampLng(pl.lng - 2.5), clampLat(pl.lat - 2)], [clampLng(pl.lng + 2.5), clampLat(pl.lat + 2)]]) });
     const shape = around(places);
-    p.fitExtent([[0, 0], [FRAME, FRAME]], shape);
+    if (!osm) p.fitExtent([[0, 0], [FRAME, FRAME]], shape);
     const bounds = geoPath(p).bounds(shape);
     const core = corePlaces(places, weight);
     const beyond = new Set(places.filter((pl) => (weight.get(pl.name) ?? 0) > 0 && !core.includes(pl)).map((pl) => pl.name));
     return { projection: p, bounds, coreBounds: beyond.size ? geoPath(p).bounds(around(core)) : bounds, beyond };
-  }, [places, weight]);
+  }, [places, weight, osm]);
   // The opening view frames where most of the family was ('core'); the reader can widen it to every place.
   const [scope, setScope] = useState<'core' | 'all'>('core');
   const [handled, setHandled] = useState(false);
@@ -675,8 +700,9 @@ function WorldMap({ places, weight, pins, arcs, selected, onSelect, rings, heral
   /** The reader moved the map themselves: the scope hint has done its job. */
   const touch = () => { touched.current = true; setHandled(true); };
   const kFit = useRef(cam.k);
-  // Zooming out stops a little beyond the view of every place.
+  // Zooming out stops a little beyond the view of every place; zooming in reaches street level on OSM tiles.
   const kMin = useRef(cam.k * 0.5);
+  const kMax = useRef(cam.k * 14);
   const setCam = (c: Cam) => { camRef.current = c; setCamState(c); };
   const stop = () => { cancelAnimationFrame(anim.current); goal.current = null; };
   /** Move the camera smoothly (or at once, for reduced motion). */
@@ -698,16 +724,37 @@ function WorldMap({ places, weight, pins, arcs, selected, onSelect, rings, heral
 
   // When the window or the free rectangle changes: an untouched map refits; a map the reader has
   // panned or zoomed keeps showing the same things, moved (and scaled) into the new free area.
-  const prev = useRef<{ size: typeof size; free: Free; projection: typeof projection } | null>(null);
+  const prev = useRef<{ size: typeof size; free: Free; projection: typeof projection; places: Place[] } | null>(null);
   useLayoutEffect(() => {
     const was = prev.current;
-    prev.current = { size, free, projection };
+    prev.current = { size, free, projection, places };
     if (!size.measured) return;
     const target = fit(size, free);
     const core = fit(size, free, 'core');
     kFit.current = core.k;
     kMin.current = Math.min(core.k * 0.5, fit(size, free, 'all').k * 0.8);
+    kMax.current = mapTiles ? Math.max(core.k * 14, maxTileScale(FRAME, mapTiles.maxZoom)) : core.k * 14;
     if (!was || !was.size.measured || was.projection !== projection) {
+      // Toggling Offline ↔ OpenStreetMap on the same family keeps the panned centre and scale.
+      if (was && was.size.measured && was.places === places && touched.current) {
+        const c = goal.current ?? camRef.current;
+        const fw = size.w - free.l - free.r, fh = size.h - free.t - free.b;
+        const cx = free.l + fw / 2, cy = free.t + fh / 2;
+        const sample = Math.min(fw / 4, 100);
+        const center = was.projection.invert?.([(cx - c.x) / c.k, (cy - c.y) / c.k]);
+        const leftPt = was.projection.invert?.([(cx - sample - c.x) / c.k, (cy - c.y) / c.k]);
+        const rightPt = was.projection.invert?.([(cx + sample - c.x) / c.k, (cy - c.y) / c.k]);
+        const nextCenter = center && projection(center);
+        const nextL = leftPt && projection(leftPt);
+        const nextR = rightPt && projection(rightPt);
+        if (nextCenter && nextL && nextR) {
+          const nextDist = Math.abs(nextR[0] - nextL[0]);
+          const k = nextDist > 0.001 ? Math.min(kMax.current, Math.max(kMin.current, (sample * 2) / nextDist)) : target.k;
+          stop();
+          setCam({ k, x: cx - nextCenter[0] * k, y: cy - nextCenter[1] * k });
+          return;
+        }
+      }
       touched.current = false;
       setHandled(false);
       stop();
@@ -759,7 +806,7 @@ function WorldMap({ places, weight, pins, arcs, selected, onSelect, rings, heral
     stop();
     touch();
     const c = camRef.current;
-    const k = Math.min(kFit.current * 14, Math.max(kMin.current, c.k * factor));
+    const k = Math.min(kMax.current, Math.max(kMin.current, c.k * factor));
     const f = k / c.k;
     setCam({ k, x: sx - (sx - c.x) * f, y: sy - (sy - c.y) * f });
   };
@@ -889,6 +936,12 @@ function WorldMap({ places, weight, pins, arcs, selected, onSelect, rings, heral
       }}
       onPointerCancel={(e) => { touches.current.delete(e.pointerId); pinch.current = null; drag.current = null; }}
     >
+      {osm && mapTiles && size.measured && (
+        <MapTiles
+          config={mapTiles}
+          viewport={{ width: size.w, height: size.h, worldSize: FRAME * cam.k, originX: cam.x, originY: cam.y }}
+        />
+      )}
       <svg width={size.w} height={size.h} role="group" aria-label={tr('atlas.map_label')}>
         <defs>
           <radialGradient id="sea-glow" cx="50%" cy="45%" r="75%">
@@ -901,9 +954,9 @@ function WorldMap({ places, weight, pins, arcs, selected, onSelect, rings, heral
             <circle cx="4.5" cy="4.5" r="0.55" className="stipple-dot" />
           </pattern>
         </defs>
-        <rect width={size.w} height={size.h} fill="url(#sea-glow)" />
+        {!osm && <rect width={size.w} height={size.h} fill="url(#sea-glow)" />}
         <g transform={`translate(${cam.x},${cam.y}) scale(${cam.k})`}>
-          {paths ? (
+          {!osm && paths ? (
             <>
               <path d={paths.grid} className="graticule" />
               <path d={paths.land} className="land" />
@@ -1000,7 +1053,7 @@ function WorldMap({ places, weight, pins, arcs, selected, onSelect, rings, heral
           </g>
         </g>
       </svg>
-      {paths && beyond.size > 0 && !handled && !playing && (
+      {(osm || paths) && beyond.size > 0 && !handled && !playing && (
         <div className="atlas-scope" style={{ left: free.l, right: free.r, top: free.t + 12 }}>
           {scope === 'core' ? (
             <button className="btn atlas-scope-btn" onClick={() => showScope('all')}>
@@ -1014,7 +1067,12 @@ function WorldMap({ places, weight, pins, arcs, selected, onSelect, rings, heral
           )}
         </div>
       )}
-      {!paths && <div className="atlas-loading" style={{ left: free.l, right: free.r, bottom: free.b }}>{tr('atlas.unrolling')}</div>}
+      {osm && mapTiles && (
+        <div className="atlas-attr" style={{ right: free.r + 10, bottom: free.b + 8 }}>
+          <MapAttribution config={mapTiles} />
+        </div>
+      )}
+      {!osm && !paths && <div className="atlas-loading" style={{ left: free.l, right: free.r, bottom: free.b }}>{tr('atlas.unrolling')}</div>}
     </div>
   );
 }

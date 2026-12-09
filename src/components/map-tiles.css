@@ -1,0 +1,28 @@
+/* Raster map tile layer (OpenStreetMap / custom KINDRED_MAP_TILES) placed underneath SVG map overlays. */
+.map-tiles {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none;
+  background: var(--osm-bg, #aad3df);
+}
+/* Harmonise OSM's bright palette with Kindred's three themes while keeping streets and village names legible. */
+[data-theme='codex'] .map-tiles {
+  background: #2c3f3e;
+  filter: sepia(0.24) saturate(0.84) brightness(0.95) contrast(0.96);
+}
+[data-theme='night'] .map-tiles {
+  background: #141c24;
+  filter: invert(1) hue-rotate(180deg) brightness(0.84) contrast(0.92) saturate(0.82);
+}
+
+.map-tile {
+  position: absolute; display: block; max-width: none; pointer-events: none; user-select: none;
+  opacity: 0; transition: opacity 140ms ease-out;
+}
+.map-tile[data-ready='true'] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .map-tile { transition: none; } }
+
+.map-attr-link {
+  color: inherit; text-decoration: underline; text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.map-attr-link:hover { text-decoration-color: currentColor; }
+.map-attr-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }

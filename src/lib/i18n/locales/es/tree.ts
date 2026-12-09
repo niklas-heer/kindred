@@ -298,4 +298,13 @@ export default {
   "firstrun.near_the_centre": "Personas cerca del centro del árbol",
   "firstrun.nobody_by_that_name_yet_try_a_nickname_or_browse_for_now": "Nadie con ese nombre todavía. Prueba con un apodo, o mira por ahora.",
   "firstrun.living": "con vida",
+  "places.mapBackground": "Fondo del mapa",
+  "places.mapOffline": "Sin conexión",
+  "places.mapOsm": "OpenStreetMap",
+  "places.mapCustom": "Mapa callejero",
+  "places.osmSetting": "Fondo de OpenStreetMap",
+  "places.osmSettingHint": "Calles y pueblos detallados en los mapas. Carga teselas desde OpenStreetMap.",
+  "places.osmSettingCustomHint": "Calles y pueblos detallados en los mapas. Carga teselas desde {host}.",
+  "places.osmAttribution": "© Colaboradores de OpenStreetMap",
+  "places.customAttribution": "Teselas del mapa: {host}",
 } satisfies Strings<typeof en, "es">;

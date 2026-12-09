@@ -75,4 +75,7 @@ export default {
   "atlas.fold_short": "Toe",
   "atlas.close_chronicle": "Maak die kroniek toe",
   "atlas.show_earlier": "Wys vroeër jare",
+  "atlas.osm": "Strate",
+  "atlas.osm_title": "OpenStreetMap-agtergrond (laai kaartteëls van OpenStreetMap)",
+  "atlas.osm_custom_title": "Straatkaart-agtergrond (laai teëls van {host})",
 } satisfies Strings<typeof en, "af">;

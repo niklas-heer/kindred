@@ -285,4 +285,5 @@ export default {
   "role.editorDescription": "可以添加和编辑人物、关联、地点和联系方式",
   "role.stewardDescription": "可以编辑支系及其纹章，并管理访问权限",
   "access.err.language_off": "这台服务器没有提供这种语言。",
+  "about.osm": "可选街道地图：© OpenStreetMap 贡献者，ODbL",
 } satisfies Strings<typeof en, "zh-Hans">;

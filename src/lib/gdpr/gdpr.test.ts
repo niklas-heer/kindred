@@ -943,16 +943,25 @@ test('a breach: the 72-hour clock, the reasons for a late notification, and the 
 // ---------- the record and the subprocessors ----------
 
 test('the subprocessors follow the configuration, and the Art. 30 record lists them', async () => {
-  const none = subs.subprocessorsOf({ workers: false, aiProviders: [], addressLookup: false, githubArchive: false, push: false, turnstile: false });
+  const none = subs.subprocessorsOf({ workers: false, aiProviders: [], addressLookup: false, githubArchive: false, push: false, turnstile: false, mapTiles: null });
   assert.deepEqual(none, []);
-  const all = subs.subprocessorsOf({ workers: true, aiProviders: ['anthropic'], addressLookup: true, githubArchive: true, push: true, turnstile: true });
-  assert.deepEqual(all.map((s) => s.id), ['cloudflare', 'cloudflare-storage', 'turnstile', 'anthropic', 'photon', 'github', 'push']);
+  const all = subs.subprocessorsOf({
+    workers: true, aiProviders: ['anthropic'], addressLookup: true, githubArchive: true, push: true, turnstile: true,
+    mapTiles: { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', osm: true, host: 'tile.openstreetmap.org', maxZoom: 19 },
+  });
+  assert.deepEqual(all.map((s) => s.id), ['cloudflare', 'cloudflare-storage', 'turnstile', 'anthropic', 'photon', 'openstreetmap', 'github', 'push']);
+  const customTiles = subs.subprocessorsOf({
+    workers: false, aiProviders: [], addressLookup: false, githubArchive: false, push: false, turnstile: false,
+    mapTiles: { url: 'https://tiles.example.org/{z}/{x}/{y}.png', osm: false, host: 'tiles.example.org', maxZoom: 19 },
+  });
+  assert.deepEqual(customTiles, [{ id: 'map-tiles', name: 'Map tiles: tiles.example.org', purpose: 'map_tiles', where: 'global', url: '' }]);
   await run("INSERT INTO ai_provider (tree, provider, key_sealed, key_tail) VALUES ('ashgrove', 'openai', 'x', 'abcd')");
   const c = await subs.configuration((n) => (n === 'KINDRED_ARCHIVE_ASHGROVE_REPO' ? 'o/r' : n === 'KINDRED_ARCHIVE_ASHGROVE_TOKEN' ? 't' : undefined),
-    { KINDRED_ARCHIVE_ASHGROVE_REPO: 'o/r', KINDRED_ARCHIVE_ASHGROVE_TOKEN: 't', KINDRED_ADDRESS_LOOKUP: 'off' });
+    { KINDRED_ARCHIVE_ASHGROVE_REPO: 'o/r', KINDRED_ARCHIVE_ASHGROVE_TOKEN: 't', KINDRED_ADDRESS_LOOKUP: 'off', KINDRED_MAP_TILES: 'off' });
   assert.deepEqual(c.aiProviders, ['openai']);
   assert.equal(c.githubArchive, true);
   assert.equal(c.addressLookup, false);
+  assert.equal(c.mapTiles, null);
   const r = await record.processingRecord(new Date(T));
   assert.ok(r.activities.some((x) => x.role === 'processor' && /Family trees/.test(x.name)));
   assert.ok(r.subprocessors.some((s) => s.id === 'openai'));

@@ -291,4 +291,5 @@ export default {
   "invitetoken.not_you": "Nie jesteś {name}?",
   "notfoundpage.no_family_named": "Nie ma tu rodziny o nazwie „{name}”. Może zmieniła nazwę albo link jest stary.",
   "notfoundpage.no_family": "Nie ma tu żadnej rodziny. Może zmieniła nazwę albo link jest stary.",
+  "about.osm": "Opcjonalna mapa drogowa: © Autorzy OpenStreetMap, ODbL",
 } satisfies Strings<typeof en, "pl">;

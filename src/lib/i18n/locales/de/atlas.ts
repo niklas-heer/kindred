@@ -74,4 +74,7 @@ export default {
   "atlas.fold_short": "Einklappen",
   "atlas.close_chronicle": "Chronik schließen",
   "atlas.show_earlier": "Frühere Jahre zeigen",
+  "atlas.osm": "Straßen",
+  "atlas.osm_title": "OpenStreetMap-Hintergrund (lädt Kartenkacheln von OpenStreetMap)",
+  "atlas.osm_custom_title": "Straßenkarten-Hintergrund (lädt Kacheln von {host})",
 } satisfies Strings<typeof en, "de">;

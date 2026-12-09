@@ -285,4 +285,5 @@ export default {
   "role.editorDescription": "人物、つながり、場所、連絡先を追加・編集できます",
   "role.stewardDescription": "家系とその紋章を編集し、アクセスを管理できます",
   "access.err.language_off": "この言語は、このサーバーでは提供されていません。",
+  "about.osm": "任意の道路地図：© OpenStreetMap 貢献者、ODbL",
 } satisfies Strings<typeof en, "ja">;

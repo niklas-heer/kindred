@@ -532,6 +532,14 @@ The address box on a person's contacts suggests whole addresses as someone types
 - **Switching it off:** `KINDRED_ADDRESS_LOOKUP=off` ([self-host.md](self-host.md)). The box then suggests towns from the
   family's own places and the offline gazetteer only, which never leave the server.
 
+## Map backgrounds (OpenStreetMap)
+
+Maps (the place pin picker, the Atlas and the small places map on a person's panel) open on the built-in offline vector map by default, so no browser contacts a tile server unless a reader chooses to.
+
+- **Switching it on:** any reader can switch to OpenStreetMap directly on the place picker, on the Atlas time bar, or in the account menu (*OpenStreetMap background*). The choice is remembered in that browser alone.
+- **What is sent, and to whom:** while OpenStreetMap is selected, the reader's browser loads raster map tiles (`{z}/{x}/{y}.png`) directly from [OpenStreetMap](https://tile.openstreetmap.org) (or the server configured in `KINDRED_MAP_TILES`). The tile server sees the reader's IP address, the site's origin (`Referrer-Policy: strict-origin-when-cross-origin`, never the family's page path) and the tile coordinates of the map area on screen; no person, place name or family data is sent.
+- **Switching it off or self-hosting:** set `KINDRED_MAP_TILES=off` ([self-host.md](self-host.md)) to remove the option across the whole server and keep every map strictly offline (and omit OpenStreetMap from `/legal`'s subprocessors list), or set an `https://` URL template with `{z}`, `{x}` and `{y}` to use your own tile server.
+
 ## Who is this?
 
 "Who is this?" asks members who is in the gallery's untagged photographs ([who-is-this.md](who-is-this.md)).

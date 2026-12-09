@@ -308,4 +308,13 @@ export default {
   "card.addFather": "Dodaj ojca ({name})",
   "card.addMother": "Dodaj matkę ({name})",
   "firstrun.names_everyone": "Kindred nazywa wszystkich w drzewie {family} z Twojej perspektywy: „siostra twojej babci”, „twój kuzyn drugiego stopnia”.",
+  "places.mapBackground": "Tło mapy",
+  "places.mapOffline": "Offline",
+  "places.mapOsm": "OpenStreetMap",
+  "places.mapCustom": "Mapa drogowa",
+  "places.osmSetting": "Tło OpenStreetMap",
+  "places.osmSettingHint": "Szczegółowe ulice i miejscowości na mapach. Wczytuje kafelki z OpenStreetMap.",
+  "places.osmSettingCustomHint": "Szczegółowe ulice i miejscowości na mapach. Wczytuje kafelki z {host}.",
+  "places.osmAttribution": "© Autorzy OpenStreetMap",
+  "places.customAttribution": "Kafelki mapy: {host}",
 } satisfies Strings<typeof en, "pl">;

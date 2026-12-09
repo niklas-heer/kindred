@@ -285,4 +285,5 @@ export default {
   "role.editorDescription": "Du kannst Personen, Verbindungen, Orte und Kontakte hinzufügen und bearbeiten",
   "role.stewardDescription": "Du kannst Häuser und ihre Wappen bearbeiten und den Zugang verwalten",
   "access.err.language_off": "Diese Sprache gibt es auf diesem Server nicht.",
+  "about.osm": "Optionale Straßenkarte: © OpenStreetMap-Mitwirkende, ODbL",
 } satisfies Strings<typeof en, "de">;

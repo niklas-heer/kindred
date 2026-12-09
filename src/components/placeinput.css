@@ -102,7 +102,31 @@
 [data-theme='codex'] .pm-map { border-color: #0a0d12; box-shadow: inset 0 0 0 1px var(--edge-soft), inset 0 0 40px #0006; }
 .pm-map:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .pm-map.dragging { cursor: grabbing; }
-.pm-map > svg { display: block; width: 100%; height: 100%; }
+.pm-map > svg { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
+.pm.osm-on { --label: #1b1916; --halo: #ffffffeb; }
+[data-theme='codex'] .pm.osm-on { --label: #1f170a; --halo: #f6eed9eb; }
+[data-theme='night'] .pm.osm-on { --label: #f6f0e4; --halo: #12171feb; }
+/* Map background switch (Offline | OpenStreetMap) in the top-left corner of the pin map. */
+.pm-style {
+  position: absolute; left: 10px; top: 10px; z-index: 2; display: inline-flex; gap: 2px; padding: 2px;
+  border-radius: var(--radius); border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--panel-solid, var(--panel)) 92%, transparent);
+  box-shadow: var(--shadow);
+}
+[data-theme='codex'] .pm-style { border-color: var(--edge-soft); }
+.pm-style-btn {
+  height: 30px; padding: 0 9px; border: 0; border-radius: calc(var(--radius) - 2px);
+  background: transparent; color: var(--muted); font-family: var(--font-ui); font-size: var(--fs-2); cursor: pointer;
+}
+.pm-style-btn:hover { color: var(--text); }
+.pm-style-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.pm-style-btn[aria-pressed='true'] {
+  background: var(--panel-solid, var(--panel)); color: var(--text); font-weight: 600;
+  box-shadow: 0 1px 2px #0002, inset 0 0 0 1px var(--border);
+}
+[data-theme='modern'] .pm-style-btn[aria-pressed='true'] { color: var(--accent); }
+[data-theme='codex'] .pm-style-btn[aria-pressed='true'] { background: linear-gradient(180deg, #4a3d22, #352b17); color: #f3e7c8; box-shadow: inset 0 0 0 1px var(--edge); }
+[data-theme='night'] .pm-style-btn[aria-pressed='true'] { background: #2b3140; color: var(--accent); box-shadow: inset 0 0 0 1px #6b563655; }
 .pm-land { fill: var(--land); stroke: var(--land-edge); stroke-width: 0.7; vector-effect: non-scaling-stroke; }
 .pm-borders { fill: none; stroke: var(--borders); stroke-width: 0.7; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
 .pm-town circle { fill: var(--dot); }
@@ -113,18 +137,23 @@
 .pm-pin path { fill: var(--pin); stroke: var(--pin-edge); stroke-width: 1.5; }
 .pm-pin circle { fill: var(--pin-edge); }
 .pm-pin .pm-label { font-weight: 700; font-size: 0.8125rem; }
-.pm-zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
+.pm-zoom { position: absolute; right: 10px; top: 10px; z-index: 2; display: grid; gap: 6px; }
 .pm-zoom .btn { width: 36px; height: 36px; padding: 0; justify-content: center; }
 .pm-hint {
-  position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 4px 10px; border-radius: 999px;
+  position: absolute; left: 10px; bottom: 10px; z-index: 2; max-width: calc(100% - 20px); padding: 4px 10px; border-radius: 999px;
   background: color-mix(in srgb, var(--panel-solid, var(--panel)) 88%, transparent); color: var(--muted);
   font-family: var(--font-ui); font-size: var(--fs-1); pointer-events: none;
 }
-.pm-attr { position: absolute; right: 8px; bottom: 6px; font-family: var(--font-ui); font-size: var(--fs-1); color: var(--label); opacity: 0.7; pointer-events: none; }
+.pm-attr { position: absolute; right: 8px; bottom: 6px; z-index: 2; font-family: var(--font-ui); font-size: var(--fs-1); color: var(--label); opacity: 0.7; pointer-events: none; }
+.pm.osm-on .pm-attr {
+  padding: 2px 7px; border-radius: 999px; opacity: 0.95; pointer-events: auto;
+  background: color-mix(in srgb, var(--panel-solid, var(--panel)) 86%, transparent); color: var(--muted);
+}
 .pm-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; }
 .pm-foot .pm-at { margin-right: auto; color: var(--muted); font-family: var(--font-ui); font-size: var(--fs-2); font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) {
   .pm-map { height: 46vh; }
+  .pm-style-btn { height: 36px; padding: 0 10px; }
   .pm-zoom .btn { width: 44px; height: 44px; }
   .pm-foot .pm-at { flex-basis: 100%; }
   .pm-foot .btn { flex: 1; justify-content: center; min-height: 44px; }

@@ -210,6 +210,7 @@ export const en = {
   "about.places": "Place names: GeoNames, CC BY 4.0",
   "about.fonts": "Typefaces: Cinzel, EB Garamond, Inter, IM Fell English, SIL Open Font License",
   "about.map": "Map: Natural Earth, public domain",
+  "about.osm": "Optional street map: © OpenStreetMap contributors, ODbL",
   "accountmenu.releaseNotes": "Release notes for this version",
   "accountmenu.your_name_as_the_family_sees_it": "Your name, as the family sees it",
   "accountmenu.saved": "Saved",

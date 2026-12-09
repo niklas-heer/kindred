@@ -285,4 +285,5 @@ export default {
   "role.editorDescription": "Può aggiungere e modificare persone, collegamenti, luoghi e contatti",
   "role.stewardDescription": "Può modificare le casate e i loro stemmi, e gestire l’accesso",
   "access.err.language_off": "Questa lingua non è offerta su questo server.",
+  "about.osm": "Mappa stradale facoltativa: © Collaboratori di OpenStreetMap, ODbL",
 } satisfies Strings<typeof en, "it">;

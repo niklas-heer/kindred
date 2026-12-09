@@ -298,4 +298,13 @@ export default {
   "firstrun.near_the_centre": "Personen nahe der Mitte des Stammbaums",
   "firstrun.nobody_by_that_name_yet_try_a_nickname_or_browse_for_now": "Dieser Name ist noch nicht dabei. Versuche einen Spitznamen oder sieh dich erst einmal um.",
   "firstrun.living": "lebt",
+  "places.mapBackground": "Kartenhintergrund",
+  "places.mapOffline": "Offline",
+  "places.mapOsm": "OpenStreetMap",
+  "places.mapCustom": "Straßenkarte",
+  "places.osmSetting": "OpenStreetMap-Hintergrund",
+  "places.osmSettingHint": "Detaillierte Straßen und Orte auf Karten. Lädt Kacheln von OpenStreetMap.",
+  "places.osmSettingCustomHint": "Detaillierte Straßen und Orte auf Karten. Lädt Kacheln von {host}.",
+  "places.osmAttribution": "© OpenStreetMap-Mitwirkende",
+  "places.customAttribution": "Kartenkacheln: {host}",
 } satisfies Strings<typeof en, "de">;

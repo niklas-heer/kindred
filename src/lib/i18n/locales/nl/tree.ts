@@ -298,4 +298,13 @@ export default {
   "card.addFather": "De vader van {name} toevoegen",
   "card.addMother": "De moeder van {name} toevoegen",
   "firstrun.names_everyone": "Kindred noemt iedereen in {family} vanuit jouw standpunt: “je oudtante”, “je achterneef”.",
+  "places.mapBackground": "Kaartachtergrond",
+  "places.mapOffline": "Offline",
+  "places.mapOsm": "OpenStreetMap",
+  "places.mapCustom": "Stratenkaart",
+  "places.osmSetting": "OpenStreetMap-achtergrond",
+  "places.osmSettingHint": "Gedetailleerde straten en dorpen op kaarten. Laadt tegels van OpenStreetMap.",
+  "places.osmSettingCustomHint": "Gedetailleerde straten en dorpen op kaarten. Laadt tegels van {host}.",
+  "places.osmAttribution": "© OpenStreetMap-bijdragers",
+  "places.customAttribution": "Kaarttegels: {host}",
 } satisfies Strings<typeof en, "nl">;

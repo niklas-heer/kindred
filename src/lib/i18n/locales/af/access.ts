@@ -286,4 +286,5 @@ export default {
   "role.editorDescription": "Kan mense, skakels, plekke en kontakte byvoeg en wysig",
   "role.stewardDescription": "Kan huise en hul wapens wysig, en toegang bestuur",
   "access.err.language_off": "Hierdie taal word nie op hierdie bediener aangebied nie.",
+  "about.osm": "Opsionele straatkaart: © OpenStreetMap-bydraers, ODbL",
 } satisfies Strings<typeof en, "af">;

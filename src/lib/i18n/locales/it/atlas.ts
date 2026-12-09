@@ -74,4 +74,7 @@ export default {
   "atlas.fold_short": "Chiudi",
   "atlas.close_chronicle": "Chiudi la cronaca",
   "atlas.show_earlier": "Mostra gli anni precedenti",
+  "atlas.osm": "Strade",
+  "atlas.osm_title": "Sfondo OpenStreetMap (carica riquadri di mappa da OpenStreetMap)",
+  "atlas.osm_custom_title": "Sfondo mappa stradale (carica riquadri da {host})",
 } satisfies Strings<typeof en, "it">;

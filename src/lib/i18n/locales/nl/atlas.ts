@@ -74,4 +74,7 @@ export default {
   "atlas.line.died_aged": { one: "{name} overlijdt in {place}, {count} jaar oud", other: "{name} overlijdt in {place}, {count} jaar oud" },
   "atlas.line.event": "{name}: {what} in {place}",
   "atlas.line.married": "{name} trouwt met {partner} in {place}",
+  "atlas.osm": "Straten",
+  "atlas.osm_title": "OpenStreetMap-achtergrond (laadt kaarttegels van OpenStreetMap)",
+  "atlas.osm_custom_title": "Stratenkaart-achtergrond (laadt tegels van {host})",
 } satisfies Strings<typeof en, "nl">;

@@ -285,4 +285,5 @@ export default {
   "role.editorDescription": "Peut ajouter et modifier des personnes, des liens, des lieux et des contacts",
   "role.stewardDescription": "Peut modifier les maisons et leurs armoiries, et gérer l’accès",
   "access.err.language_off": "Cette langue n’est pas proposée sur ce serveur.",
+  "about.osm": "Carte routière facultative : © Contributeurs d’OpenStreetMap, ODbL",
 } satisfies Strings<typeof en, "fr">;

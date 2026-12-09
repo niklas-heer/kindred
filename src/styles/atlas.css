@@ -6,7 +6,7 @@
 .atlas-map { position: absolute; inset: 0; }
 .atlas-canvas { position: absolute; inset: 0; cursor: grab; touch-action: none; user-select: none; }
 .atlas-canvas:active { cursor: grabbing; }
-.atlas-canvas svg { display: block; }
+.atlas-canvas svg { position: relative; z-index: 1; display: block; }
 
 /* ---------- map colours: quiet paper, a parchment chart in codex, ink and brass at night ---------- */
 .atlas {
@@ -33,6 +33,19 @@
 .stipple-dot { fill: var(--stipple); }
 .borders { fill: none; stroke: var(--borders); stroke-width: 0.6; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
 .graticule { fill: none; stroke: var(--grid); stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+
+/* OpenStreetMap background: crisp label halos and stronger arcs over street detail. */
+.atlas.osm-on { --label: #1b1916; --label-halo: #ffffffeb; }
+[data-theme='codex'] .atlas.osm-on { --label: #1f170a; --label-halo: #f6eed9eb; }
+[data-theme='night'] .atlas.osm-on { --label: #f6f0e4; --label-halo: #12171feb; }
+.atlas.osm-on .arc { opacity: 0.55; }
+.atlas-attr {
+  position: absolute; z-index: 4; padding: 2px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--panel-solid, var(--panel)) 86%, transparent);
+  color: var(--muted); font-family: var(--font-ui); font-size: var(--fs-1);
+  box-shadow: 0 1px 3px #0002;
+}
+[data-theme='codex'] .atlas-attr { border: 1px solid var(--edge-soft); }
 
 /* Moves: one quiet arc per pair of places, wider for busier roads; the dashes flow only during a replay. */
 .arc { fill: none; stroke: var(--arc); stroke-linecap: round; opacity: 0.3; transition: opacity 160ms; }
@@ -293,9 +306,9 @@
   }
   .atlas-play { width: 44px; height: 44px; }
   .atlas-range { flex: 1 1 120px; }
-  .atlas-tools { width: 100%; margin: 0; gap: 6px; }
+  .atlas-tools { width: 100%; margin: 0; gap: 4px; }
   .atlas-time .tb-label { display: inline; }
-  .atlas-tool, .atlas-tool:first-child { flex: 1 1 0; min-width: 0; width: auto; height: 44px; padding: 0 6px; gap: 5px; font-size: 0.8125rem; }
+  .atlas-tool, .atlas-tool:first-child { flex: 1 1 0; min-width: 0; width: auto; height: 44px; padding: 0 4px; gap: 4px; font-size: 0.7812rem; }
 
   /* The chronicle: a sheet from the bottom that folds to its header; close stays in reach. */
   .atlas-feed {

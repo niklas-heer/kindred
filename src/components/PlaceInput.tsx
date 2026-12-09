@@ -22,8 +22,10 @@ import {
 import { feature, mesh } from 'topojson-client';
 import { getPlacesIn, graphQuery, placeSearchQuery, searchPlaces, upsertPlaces } from '~/lib/api';
 import { formatNumber, locales, useT, type Locale } from '~/lib/i18n';
+import { maxTileScale } from '~/lib/map-tiles';
 import { useCan } from '~/lib/session';
 import type { Place } from '~/lib/types';
+import { MapAttribution, MapTiles, useMapTiles } from './MapTiles';
 import { Dialog } from './ui/Dialog';
 import { useAnchoredPop } from './ui/anchoredPop';
 import { isTopOverlay, useOverlayLayer } from './ui/overlay';
@@ -375,6 +377,7 @@ function PinMap({ tree, name, start, family, onClose, onSave }: {
   onSave: (p: LatLng & { country?: string; region?: string }) => void;
 }) {
   const t = useT();
+  const { tiles: mapTiles, osm, setBg } = useMapTiles();
   const host = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 700, h: 420 });
   const [world, setWorld] = useState<World | null>(null);
@@ -405,7 +408,8 @@ function PinMap({ tree, name, start, family, onClose, onSave }: {
   const [cam, setCamState] = useState<Cam>(() => initial(size));
   const camRef = useRef(cam);
   const setCam = (c: Cam) => {
-    const kMin = size.w / FRAME, kMax = size.w / ((0.01 * FRAME) / 360);
+    const baseMax = size.w / ((0.01 * FRAME) / 360);
+    const kMin = size.w / FRAME, kMax = osm && mapTiles ? Math.max(baseMax, maxTileScale(FRAME, mapTiles.maxZoom)) : baseMax;
     const k = Math.max(kMin, Math.min(kMax, c.k));
     // Keep some of the world on screen.
     const x = Math.max(size.w - FRAME * k - size.w * 0.4, Math.min(size.w * 0.4, c.x));
@@ -478,7 +482,7 @@ function PinMap({ tree, name, start, family, onClose, onSave }: {
   const gesture = useRef<{ moved: number; pinch?: number; at: number } | null>(null);
   const local = (e: ReactPointerEvent) => { const r = host.current!.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const onPointerDown = (e: ReactPointerEvent) => {
-    if ((e.target as Element).closest('button')) return;
+    if ((e.target as Element).closest('button, a')) return;
     try { host.current!.setPointerCapture(e.pointerId); } catch { /* a synthetic pointer */ }
     pointers.current.set(e.pointerId, local(e));
     cancelAnimationFrame(anim.current);
@@ -560,9 +564,9 @@ function PinMap({ tree, name, start, family, onClose, onSave }: {
     const out = new Set<string>();
     if (pin) { const s = screen(pin); boxes.push([s.x - 9, s.y - 26, s.x + 9 + name.length * 7.4, s.y + 2]); }
     for (const f of family) { const s = screen(f); if (fits(s.x, s.y, f.name)) out.add(`f:${f.name}`); }
-    for (const t of towns.slice(0, 40)) { const s = screen(t); if (fits(s.x, s.y, t.name)) out.add(`t:${t.name}:${t.lat}`); }
+    if (!osm) for (const t of towns.slice(0, 40)) { const s = screen(t); if (fits(s.x, s.y, t.name)) out.add(`t:${t.name}:${t.lat}`); }
     return out;
-  }, [cam, size, family, towns, pin, name]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [cam, size, family, towns, pin, name, osm]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The nearest named town gives the country and a "near …" line.
   const near = useMemo(() => {
@@ -614,7 +618,7 @@ function PinMap({ tree, name, start, family, onClose, onSave }: {
         </div>
       }
     >
-      <div className="pm">
+      <div className={`pm${osm ? ' osm-on' : ''}`}>
         <div className="pm-tools">
           <div className="field pm-go">
             <span id="pm-go-label">{t('places.goNearby')}</span>
@@ -674,22 +678,30 @@ function PinMap({ tree, name, start, family, onClose, onSave }: {
           onPointerCancel={onPointerUp}
           onKeyDown={onKeyDown}
         >
+          {osm && mapTiles && (
+            <MapTiles
+              config={mapTiles}
+              viewport={{ width: size.w, height: size.h, worldSize: FRAME * cam.k, originX: cam.x, originY: cam.y }}
+            />
+          )}
           <svg width={size.w} height={size.h} aria-hidden>
-            {world && (
+            {!osm && world && (
               <g transform={`translate(${cam.x} ${cam.y}) scale(${cam.k})`}>
                 <path className="pm-land" d={world.land} />
                 <path className="pm-borders" d={world.borders} />
               </g>
             )}
-            <g className="pm-town">
-              {towns.map((t) => { const s = screen(t); return <circle key={`${t.name}${t.lat}`} cx={s.x} cy={s.y} r={t.pop > 100_000 ? 3.2 : 2.3} />; })}
-              {towns.map((t) => {
-                const key = `t:${t.name}:${t.lat}`;
-                if (!labels.has(key)) return null;
-                const s = screen(t);
-                return <text key={key} className={`pm-label${t.pop > 100_000 ? ' big' : ''}`} x={s.x + 6} y={s.y + 4}>{t.name}</text>;
-              })}
-            </g>
+            {!osm && (
+              <g className="pm-town">
+                {towns.map((t) => { const s = screen(t); return <circle key={`${t.name}${t.lat}`} cx={s.x} cy={s.y} r={t.pop > 100_000 ? 3.2 : 2.3} />; })}
+                {towns.map((t) => {
+                  const key = `t:${t.name}:${t.lat}`;
+                  if (!labels.has(key)) return null;
+                  const s = screen(t);
+                  return <text key={key} className={`pm-label${t.pop > 100_000 ? ' big' : ''}`} x={s.x + 6} y={s.y + 4}>{t.name}</text>;
+                })}
+              </g>
+            )}
             <g className="pm-family">
               {family.map((f) => { const s = screen(f); return <circle key={f.name} cx={s.x} cy={s.y} r={4.5} />; })}
               {family.map((f) => {
@@ -709,12 +721,30 @@ function PinMap({ tree, name, start, family, onClose, onSave }: {
               );
             })()}
           </svg>
+          {mapTiles && (
+            <div className="pm-style" role="group" aria-label={t('places.mapBackground')}>
+              <button type="button" className="pm-style-btn" aria-pressed={!osm} onClick={() => setBg('offline')}>
+                {t('places.mapOffline')}
+              </button>
+              <button
+                type="button"
+                className="pm-style-btn"
+                aria-pressed={osm}
+                title={mapTiles.osm ? t('atlas.osm_title') : t('atlas.osm_custom_title', { host: mapTiles.host })}
+                onClick={() => setBg('osm')}
+              >
+                {mapTiles.osm ? t('places.mapOsm') : t('places.mapCustom')}
+              </button>
+            </div>
+          )}
           <div className="pm-zoom">
             <button type="button" className="btn" aria-label={t('places.zoomIn')} onClick={() => glide({ ...zoomed(camRef.current, size, 2) })}><Plus size={16} /></button>
             <button type="button" className="btn" aria-label={t('places.zoomOut')} onClick={() => glide({ ...zoomed(camRef.current, size, 0.5) })}><Minus size={16} /></button>
           </div>
           {!pin && <div className="pm-hint">{t('places.pinHint')}</div>}
-          <div className="pm-attr">{t('places.attribution')}</div>
+          <div className="pm-attr">
+            {osm && mapTiles ? <><MapAttribution config={mapTiles} /> · {t('places.attribution')}</> : t('places.attribution')}
+          </div>
         </div>
       </div>
     </Dialog>

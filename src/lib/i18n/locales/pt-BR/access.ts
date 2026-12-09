@@ -285,4 +285,5 @@ export default {
   "role.editorDescription": "Pode adicionar e editar pessoas, vínculos, lugares e contatos",
   "role.stewardDescription": "Pode editar as casas e seus brasões, e gerenciar o acesso",
   "access.err.language_off": "Este idioma não é oferecido neste servidor.",
+  "about.osm": "Mapa de ruas opcional: © Colaboradores do OpenStreetMap, ODbL",
 } satisfies Strings<typeof en, "pt-BR">;

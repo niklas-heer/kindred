@@ -74,4 +74,7 @@ export default {
   "atlas.fold_short": "Replier",
   "atlas.close_chronicle": "Fermer la chronique",
   "atlas.show_earlier": "Voir les années précédentes",
+  "atlas.osm": "Rues",
+  "atlas.osm_title": "Fond OpenStreetMap (charge des tuiles de carte depuis OpenStreetMap)",
+  "atlas.osm_custom_title": "Fond de carte routière (charge des tuiles depuis {host})",
 } satisfies Strings<typeof en, "fr">;

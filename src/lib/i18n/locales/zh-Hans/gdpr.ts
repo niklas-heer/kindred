@@ -163,4 +163,5 @@ export default {
   "gdpr.accept_agreement": "我代表家族接受数据处理协议",
   "gdpr.read_agreement": "阅读数据处理协议",
   "gdpr.notice_reach": "这条通知已通过邮件送达 {total} 位负责人中的 {reached} 位。",
+  "gdpr.sub_map_tiles": "可选地图瓦片（OpenStreetMap）",
 } satisfies Strings<typeof en, "zh-Hans">;

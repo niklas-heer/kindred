@@ -43,6 +43,7 @@ import { TRAITS } from '~/lib/traits';
 import { GAP_ACTION, GAP_LABEL, GAP_WHERE, gapsOf, useRequired, type GapKey } from '~/lib/gaps';
 import { renderMarkdown } from '~/lib/markdown';
 import { GameIcon } from './GameIcon';
+import { MapAttribution, MapTiles, useMapTiles } from './MapTiles';
 import { Arms } from './Heraldry';
 import { faceOf, Portrait } from './Portrait';
 import { ConfirmDialog, DatePicker, Dialog, ErrorState, Segmented, Skeleton, Tabs, TabList, Tab as UiTab, TabPanel, Select, isOverlayOpen } from './ui';
@@ -779,6 +780,7 @@ const MAP_W = 360, MAP_H = 170;
 /** Where their life happened: birth, partnerships and death on a small map, with the places listed below. */
 function PlacesMap({ f, tree, p, bornPlace, diedPlace, unions }: { f: Family; tree: string; p: GPerson; bornPlace?: string; diedPlace?: string; unions: Family['graph']['unions'] }) {
   const c = useT();
+  const { tiles: mapTiles, osm } = useMapTiles();
   const [world, setWorld] = useState<MiniWorld | null>(null);
   const places = useMemo(() => {
     const at = new Map(f.graph.places.map((pl) => [pl.name, pl]));
@@ -796,9 +798,9 @@ function PlacesMap({ f, tree, p, bornPlace, diedPlace, unions }: { f: Family; tr
   }, [f, p.living, bornPlace, diedPlace, unions, c]);
   const pinned = places.filter((x) => x.pl);
   const mapOpen = useFolds().open.includes('places');
-  useEffect(() => { if (mapOpen && pinned.length) void loadMiniWorld().then(setWorld); }, [mapOpen, pinned.length]);
+  useEffect(() => { if (mapOpen && pinned.length && !osm) void loadMiniWorld().then(setWorld); }, [mapOpen, pinned.length, osm]);
   const drawn = useMemo(() => {
-    if (!world || !pinned.length) return null;
+    if (!pinned.length || (!osm && !world)) return null;
     // Fit the pins with room around them: at least a country's worth of map, so one town still has context.
     const lngs = pinned.map((x) => x.pl!.lng), lats = pinned.map((x) => x.pl!.lat);
     const cx = (Math.min(...lngs) + Math.max(...lngs)) / 2, cy = (Math.min(...lats) + Math.max(...lats)) / 2;
@@ -806,19 +808,31 @@ function PlacesMap({ f, tree, p, bornPlace, diedPlace, unions }: { f: Family; tr
     const box = { type: 'MultiPoint', coordinates: [[cx - hw, Math.max(-80, cy - hh)], [cx + hw, Math.min(80, cy + hh)]] } as GeoPermissibleObjects;
     const proj = geoMercator().fitExtent([[16, 14], [MAP_W - 16, MAP_H - 14]], box);
     const path = geoPath(proj);
-    return { land: path(world.land) ?? '', borders: path(world.borders) ?? '', pins: pinned.map((x) => ({ ...x, xy: proj([x.pl!.lng, x.pl!.lat]) ?? [0, 0] })) };
-  }, [world, pinned]);
+    const worldSize = 2 * Math.PI * proj.scale();
+    const [tx, ty] = proj.translate();
+    return {
+      land: world ? path(world.land) ?? '' : '',
+      borders: world ? path(world.borders) ?? '' : '',
+      viewport: { width: MAP_W, height: MAP_H, worldSize, originX: tx - worldSize / 2, originY: ty - worldSize / 2 },
+      pins: pinned.map((x) => ({ ...x, xy: proj([x.pl!.lng, x.pl!.lat]) ?? [0, 0] })),
+    };
+  }, [world, pinned, osm]);
   if (!places.length) return null;
   return (
     <Fold id="places" title={c('panel.placesRule')} hint={places.slice(0, 2).map((x) => x.name).join(', ') + (places.length > 2 ? ` +${places.length - 2}` : '')}>
       {pinned.length > 0 && (
-        <div className="pp-map ui-card" aria-hidden>
-          <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid slice">
-            <rect width={MAP_W} height={MAP_H} className="pp-map-sea" />
+        <div className={`pp-map ui-card${osm && mapTiles ? ' osm-on' : ''}`}>
+          {osm && mapTiles && drawn && <MapTiles config={mapTiles} viewport={drawn.viewport} unit="pct" />}
+          <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid slice" aria-hidden>
+            {!(osm && mapTiles) && <rect width={MAP_W} height={MAP_H} className="pp-map-sea" />}
             {drawn && (
               <>
-                <path className="pp-map-land" d={drawn.land} />
-                <path className="pp-map-borders" d={drawn.borders} />
+                {!(osm && mapTiles) && (
+                  <>
+                    <path className="pp-map-land" d={drawn.land} />
+                    <path className="pp-map-borders" d={drawn.borders} />
+                  </>
+                )}
                 {drawn.pins.map((x) => (
                   <g key={x.name} className="pp-map-pin" transform={`translate(${x.xy[0]} ${x.xy[1]})`}>
                     <circle r={5} />
@@ -829,6 +843,7 @@ function PlacesMap({ f, tree, p, bornPlace, diedPlace, unions }: { f: Family; tr
               </>
             )}
           </svg>
+          {osm && mapTiles && <div className="pp-map-attr"><MapAttribution config={mapTiles} /></div>}
         </div>
       )}
       <ul className="pp-placelist">

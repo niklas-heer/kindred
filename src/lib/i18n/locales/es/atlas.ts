@@ -74,4 +74,7 @@ export default {
   "atlas.fold_short": "Plegar",
   "atlas.close_chronicle": "Cerrar la crónica",
   "atlas.show_earlier": "Ver años anteriores",
+  "atlas.osm": "Calles",
+  "atlas.osm_title": "Fondo de OpenStreetMap (carga teselas de mapa desde OpenStreetMap)",
+  "atlas.osm_custom_title": "Fondo de mapa callejero (carga teselas desde {host})",
 } satisfies Strings<typeof en, "es">;

@@ -163,4 +163,5 @@ export default {
   "gdpr.accept_agreement": "J’accepte l’accord de traitement pour la famille",
   "gdpr.read_agreement": "Lire l’accord de traitement",
   "gdpr.notice_reach": "L’avis a atteint par e-mail {reached} gardiens sur {total}.",
+  "gdpr.sub_map_tiles": "tuiles de carte facultatives (OpenStreetMap)",
 } satisfies Strings<typeof en, "fr">;

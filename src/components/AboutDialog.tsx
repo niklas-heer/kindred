@@ -11,6 +11,7 @@ const CREDITS = [
   { key: 'about.places', href: 'https://www.geonames.org' },
   { key: 'about.fonts', href: 'https://openfontlicense.org' },
   { key: 'about.map', href: 'https://www.naturalearthdata.com' },
+  { key: 'about.osm', href: 'https://www.openstreetmap.org/copyright' },
 ] as const;
 
 export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => void }) {

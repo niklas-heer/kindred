@@ -2,6 +2,7 @@
 // (`operator_audit`). A missing setting is its default, so an install that never opened the console behaves as before:
 // any steward may make a family, and no legal page is shown.
 import { LOCALES, isLocale, offeredLocales, type Locale } from '../i18n/languages.ts';
+import { parseMapTilesConfig } from '../map-tiles.ts';
 import { q, store, type Query } from '../store/index.ts';
 import {
   DEFAULT_FAMILY_CREATION, FAMILY_CREATION, OPEN_REQUESTS_MAX, TEXT_SETTINGS, type AuditEntry, type FamilyCreation, type InstanceSettings, type LegalTexts, type PublicInstance,
@@ -86,12 +87,14 @@ export async function publicInstance(): Promise<PublicInstance> {
   const [s, full] = await Promise.all([instanceSettings(), formsFull()]);
   const site = turnstileKeys()?.site;
   const contact = s.contactEmail.trim();
+  const mapTiles = parseMapTilesConfig(process.env.KINDRED_MAP_TILES);
   return {
     instanceName: s.instanceName,
     familyCreation: s.familyCreation,
     legal: { impressum: !!s.impressum.trim(), privacy: !!s.privacy.trim(), terms: !!s.terms.trim(), report: !!s.reportContact.trim(), processingAgreement: !!s.processingAgreement.trim() },
     ...(site ? { turnstileSiteKey: site } : {}),
     ...(contact ? { contactEmail: contact } : {}),
+    ...(mapTiles ? { mapTiles } : {}),
     full,
   };
 }

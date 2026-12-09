@@ -49,6 +49,8 @@ services:
       KINDRED_DEMO: ${KINDRED_DEMO:-}
       # off: the address box suggests towns only, and never asks OpenStreetMap (Photon) for whole addresses. Default on.
       KINDRED_ADDRESS_LOOKUP: ${KINDRED_ADDRESS_LOOKUP:-}
+      # Optional OpenStreetMap map background (opt-in per browser; offline map by default). off disables external tiles; or a custom https://.../{z}/{x}/{y}.png URL.
+      KINDRED_MAP_TILES: ${KINDRED_MAP_TILES:-}
       # Years of each family's change history the daily run keeps (default 3; 0 keeps it for ever).
       KINDRED_HISTORY_YEARS: ${KINDRED_HISTORY_YEARS:-}
       # 1 with the https profile: Caddy is the one proxy in front, and the rate limits then count each visitor's own

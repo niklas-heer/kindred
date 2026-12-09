@@ -1,6 +1,7 @@
 // What the operator console, the public request forms and the legal page share with the server: the settings of an
 // instance, the shapes the console reads, and small rules with no server imports (docs/hosting-many-families.md).
 import type { Locale } from '../i18n/languages.ts';
+import type { MapTileConfig } from '../map-tiles.ts';
 
 /**
  * Who may make a family on this server.
@@ -71,6 +72,8 @@ export interface PublicInstance {
   turnstileSiteKey?: string;
   /** The operator's contact address, when set: the closed family's page, the suspended family's bar and a full form name it. */
   contactEmail?: string;
+  /** Raster map tiles (OpenStreetMap by default, or custom KINDRED_MAP_TILES); omitted when KINDRED_MAP_TILES=off. */
+  mapTiles?: MapTileConfig;
   /** A form whose list is full (OPEN_REQUESTS_MAX open requests): it says it is closed for now. */
   full: { family: boolean; data: boolean };
 }
@@ -94,7 +97,7 @@ export interface Subprocessor {
   id: string;
   name: string;
   /** What it does here (a translation key's last part: `gdpr.sub_<purpose>`). */
-  purpose: 'hosting' | 'storage' | 'ai' | 'address' | 'archive' | 'push' | 'turnstile' | 'email';
+  purpose: 'hosting' | 'storage' | 'ai' | 'address' | 'archive' | 'push' | 'turnstile' | 'email' | 'map_tiles';
   /** Where it processes, as its own documentation says (a country or region code). */
   where: string;
   /** Its own privacy or data processing page. */

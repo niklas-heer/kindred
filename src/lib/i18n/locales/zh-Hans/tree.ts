@@ -298,4 +298,13 @@ export default {
   "firstrun.near_the_centre": "家谱中心附近的人",
   "firstrun.nobody_by_that_name_yet_try_a_nickname_or_browse_for_now": "还没有这个名字的人。试试昵称，或者先随便看看。",
   "firstrun.living": "在世",
+  "places.mapBackground": "地图背景",
+  "places.mapOffline": "离线",
+  "places.mapOsm": "OpenStreetMap",
+  "places.mapCustom": "街道地图",
+  "places.osmSetting": "OpenStreetMap 背景",
+  "places.osmSettingHint": "在地图上显示详细的街道和村镇。从 OpenStreetMap 加载瓦片。",
+  "places.osmSettingCustomHint": "在地图上显示详细的街道和村镇。从 {host} 加载瓦片。",
+  "places.osmAttribution": "© OpenStreetMap 贡献者",
+  "places.customAttribution": "地图瓦片：{host}",
 } satisfies Strings<typeof en, "zh-Hans">;

@@ -163,4 +163,5 @@ export default {
   "gdpr.accept_agreement": "Ich stimme für die Familie dem Auftragsverarbeitungsvertrag zu",
   "gdpr.read_agreement": "Auftragsverarbeitungsvertrag lesen",
   "gdpr.notice_reach": "Die Meldung hat {reached} von {total} Personen, die die Familie verwalten, per E-Mail erreicht.",
+  "gdpr.sub_map_tiles": "optionale Kartenkacheln (OpenStreetMap)",
 } satisfies Strings<typeof en, "de">;

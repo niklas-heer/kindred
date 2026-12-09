@@ -299,4 +299,13 @@ export default {
   "firstrun.near_the_centre": "Mense naby die middel van die boom",
   "firstrun.nobody_by_that_name_yet_try_a_nickname_or_browse_for_now": "Niemand met daardie naam nog nie. Probeer ’n bynaam, of kyk vir nou rond.",
   "firstrun.living": "lewe",
+  "places.mapBackground": "Kaartagtergrond",
+  "places.mapOffline": "Vanlyn",
+  "places.mapOsm": "OpenStreetMap",
+  "places.mapCustom": "Straatkaart",
+  "places.osmSetting": "OpenStreetMap-agtergrond",
+  "places.osmSettingHint": "Gedetailleerde strate en dorpe op kaarte. Laai teëls van OpenStreetMap.",
+  "places.osmSettingCustomHint": "Gedetailleerde strate en dorpe op kaarte. Laai teëls van {host}.",
+  "places.osmAttribution": "© OpenStreetMap-bydraers",
+  "places.customAttribution": "Kaartteëls: {host}",
 } satisfies Strings<typeof en, "af">;

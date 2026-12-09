@@ -74,4 +74,7 @@ export default {
   "atlas.line.died_aged": { one: "Śmierć: {name}, {place}, w wieku {count} roku", few: "Śmierć: {name}, {place}, w wieku {count} lat", many: "Śmierć: {name}, {place}, w wieku {count} lat", other: "Śmierć: {name}, {place}, w wieku {count} lat" },
   "atlas.line.event": "{name}: {what}, {place}",
   "atlas.line.married": "Ślub: {name} i {partner}, {place}",
+  "atlas.osm": "Ulice",
+  "atlas.osm_title": "Tło OpenStreetMap (wczytuje kafelki mapy z OpenStreetMap)",
+  "atlas.osm_custom_title": "Tło mapy drogowej (wczytuje kafelki z {host})",
 } satisfies Strings<typeof en, "pl">;

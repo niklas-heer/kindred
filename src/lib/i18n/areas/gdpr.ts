@@ -78,6 +78,7 @@ export const en = {
   "gdpr.sub_storage": "databases and files",
   "gdpr.sub_ai": "AI features a family switched on",
   "gdpr.sub_address": "address suggestions",
+  "gdpr.sub_map_tiles": "optional map tiles (OpenStreetMap)",
   "gdpr.sub_archive": "nightly archive",
   "gdpr.sub_push": "push notifications",
   "gdpr.sub_turnstile": "bot check on public forms",

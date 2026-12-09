@@ -298,4 +298,13 @@ export default {
   "firstrun.near_the_centre": "Persone vicine al centro dell’albero",
   "firstrun.nobody_by_that_name_yet_try_a_nickname_or_browse_for_now": "Per ora nessuno con quel nome. Prova un soprannome, oppure intanto sfoglia l’albero.",
   "firstrun.living": "in vita",
+  "places.mapBackground": "Sfondo della mappa",
+  "places.mapOffline": "Offline",
+  "places.mapOsm": "OpenStreetMap",
+  "places.mapCustom": "Mappa stradale",
+  "places.osmSetting": "Sfondo OpenStreetMap",
+  "places.osmSettingHint": "Strade e paesi dettagliati sulle mappe. Carica riquadri da OpenStreetMap.",
+  "places.osmSettingCustomHint": "Strade e paesi dettagliati sulle mappe. Carica riquadri da {host}.",
+  "places.osmAttribution": "© Collaboratori di OpenStreetMap",
+  "places.customAttribution": "Riquadri mappa: {host}",
 } satisfies Strings<typeof en, "it">;

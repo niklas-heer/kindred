@@ -285,4 +285,5 @@ export default {
   "invitetoken.not_you": "Ben je niet {name}?",
   "notfoundpage.no_family_named": "Hier is geen familie met de naam “{name}”. Misschien heeft ze een nieuwe naam, of is de link oud.",
   "notfoundpage.no_family": "Hier is geen familie. Misschien heeft ze een nieuwe naam, of is de link oud.",
+  "about.osm": "Optionele stratenkaart: © OpenStreetMap-bijdragers, ODbL",
 } satisfies Strings<typeof en, "nl">;

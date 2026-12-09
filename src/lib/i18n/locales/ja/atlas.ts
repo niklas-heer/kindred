@@ -74,4 +74,7 @@ export default {
   "atlas.fold_short": "閉じる",
   "atlas.close_chronicle": "年代記を閉じる",
   "atlas.show_earlier": "それより前の年を表示",
+  "atlas.osm": "道路地図",
+  "atlas.osm_title": "OpenStreetMapの背景（OpenStreetMapから地図タイルを読み込みます）",
+  "atlas.osm_custom_title": "道路地図の背景（{host}からタイルを読み込みます）",
 } satisfies Strings<typeof en, "ja">;

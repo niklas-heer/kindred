@@ -298,4 +298,13 @@ export default {
   "firstrun.near_the_centre": "家系図の中心近くの人",
   "firstrun.nobody_by_that_name_yet_try_a_nickname_or_browse_for_now": "その名前の人は、まだいません。あだ名で試すか、とりあえず見て回ってください。",
   "firstrun.living": "存命",
+  "places.mapBackground": "地図の背景",
+  "places.mapOffline": "オフライン",
+  "places.mapOsm": "OpenStreetMap",
+  "places.mapCustom": "道路地図",
+  "places.osmSetting": "OpenStreetMapの背景",
+  "places.osmSettingHint": "地図に詳しい道路や集落を表示します。OpenStreetMapからタイルを読み込みます。",
+  "places.osmSettingCustomHint": "地図に詳しい道路や集落を表示します。{host}からタイルを読み込みます。",
+  "places.osmAttribution": "© OpenStreetMap 貢献者",
+  "places.customAttribution": "地図タイル：{host}",
 } satisfies Strings<typeof en, "ja">;
