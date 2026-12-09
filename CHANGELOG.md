@@ -7,7 +7,13 @@ moving to before you upgrade ([docs/self-host.md](docs/self-host.md), "Upgrading
 
 ## [Unreleased]
 
-Changes on `main` since 2.6.0. They are not in a release yet.
+Changes on `main` since 2.7.0. They are not in a release yet.
+
+## [2.7.0] - 2026-12-09
+
+Family votes, coat-of-arms proposals, suggestions from the family, and an optional OpenStreetMap map background. Read the [release notes](docs/releases/v2.7.0.md) before upgrading.
+
+Database changes: tree migrations `0037`–`0039` and accounts migrations `0060`–`0061`. All are additive and keep stored data. New optional setting: `KINDRED_MAP_TILES` (defaults to OpenStreetMap, opt-in per browser; `off` disables external tiles; or a custom `https://` `{z}/{x}/{y}` template).
 
 ### Added
 - **Family votes** ([docs/votes.md](docs/votes.md)): a member asks the family a question with single or ranked choice, open or secret, with guests taking part where a vote allows them. Votes appear in the feed and as opt-in pushes (a new vote, and one reminder before it closes). Tree migration 0037, accounts migration 0060 and a new daily job, `votes`, which sends the reminders. The Markdown archive has `votes/<year>.md` with each vote's comments, and a member's data download lists their own ballots. Close the votes before moving a family to another server: a vote still open there can count some people twice ([docs/votes.md](docs/votes.md#moving-to-another-server)).
@@ -576,7 +582,8 @@ on Node 26 with SQLite or on Cloudflare Workers with D1 and R2.
 Read the [release notes](docs/releases/v2.0.0.md) for the full list and for moving from v1 (also
 [docs/migration-plan.md](docs/migration-plan.md)). Cloudflare Access installs must set `KINDRED_AUTH=cloudflare-access` before deploying.
 
-[Unreleased]: https://github.com/niklas-heer/kindred/compare/v2.6.0...HEAD
+[Unreleased]: https://github.com/niklas-heer/kindred/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/niklas-heer/kindred/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/niklas-heer/kindred/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/niklas-heer/kindred/compare/v2.4.1...v2.5.0
 [2.4.1]: https://github.com/niklas-heer/kindred/compare/v2.4.0...v2.4.1

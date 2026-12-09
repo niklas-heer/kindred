@@ -193,4 +193,12 @@ export default {
   "ops.signins_password": "Logins met wachtwoord (30 dagen)",
   "ops.signins_oidc": "Logins met single sign-on (30 dagen)",
   "ops.signins_email_code": "Logins met een code per e-mail (30 dagen)",
+  "ops.r270.votes_title": "Familie-stemmingen.",
+  "ops.r270.votes_text": "Stel de familie een vraag met enkele keuze of rangorde, open of geheim, met gasten erbij als een stemming dat toelaat.",
+  "ops.r270.arms_title": "Wapenvoorstellen.",
+  "ops.r270.arms_text": "Stel een wapen voor een huis voor en laat een beheerder het aannemen of de familie erover stemmen.",
+  "ops.r270.suggest_title": "Suggesties uit de familie.",
+  "ops.r270.suggest_text": "Stel wijzigingen in gegevens van een persoon, een ontbrekend familielid, een gebeurtenis of een bron voor, met foto’s of pdf’s voor redacteuren.",
+  "ops.r270.osm_title": "Optionele OpenStreetMap-achtergrond.",
+  "ops.r270.osm_text": "Schakel de plaatskiezer, de Atlas en de minikaart van een persoon over op gedetailleerde stratenkaarten om een plek precies aan te wijzen.",
 } satisfies Strings<typeof en, "nl">;

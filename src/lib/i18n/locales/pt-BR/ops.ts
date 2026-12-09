@@ -189,4 +189,12 @@ export default {
   "ops.signins_password": "Entradas com senha (30 dias)",
   "ops.signins_oidc": "Entradas com login único (30 dias)",
   "ops.signins_email_code": "Entradas com código por e-mail (30 dias)",
+  "ops.r270.votes_title": "Votações da família.",
+  "ops.r270.votes_text": "Faça uma pergunta à família com escolha única ou por ordem de preferência, aberta ou secreta, com convidados quando a votação permitir.",
+  "ops.r270.arms_title": "Propostas de brasões.",
+  "ops.r270.arms_text": "Proponha um brasão para uma casa e deixe um guardião aceitá-lo ou colocar os desenhos em votação na família.",
+  "ops.r270.suggest_title": "Sugestões da família.",
+  "ops.r270.suggest_text": "Sugira mudanças nos dados de uma pessoa, um parente que falta, um evento ou uma fonte, com fotos ou PDFs para os editores revisarem.",
+  "ops.r270.osm_title": "Fundo opcional do OpenStreetMap.",
+  "ops.r270.osm_text": "Mude o seletor de lugares, o Atlas e o minimapa de uma pessoa para mapas de ruas detalhados quando quiser marcar um ponto exato.",
 } satisfies Strings<typeof en, "pt-BR">;

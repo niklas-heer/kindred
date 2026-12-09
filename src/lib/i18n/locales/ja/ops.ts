@@ -189,4 +189,12 @@ export default {
   "ops.signins_password": "パスワードでのサインイン（30日間）",
   "ops.signins_oidc": "シングルサインオンでのサインイン（30日間）",
   "ops.signins_email_code": "メールのコードでのサインイン（30日間）",
+  "ops.r270.votes_title": "家族の投票。",
+  "ops.r270.votes_text": "単一選択や順位選択、記名や無記名で家族に投票を呼びかけられます。設定すればゲストも参加できます。",
+  "ops.r270.arms_title": "紋章の提案。",
+  "ops.r270.arms_text": "家系の紋章を提案し、世話役が承認するか、家族の投票で決めることができます。",
+  "ops.r270.suggest_title": "家族からの提案。",
+  "ops.r270.suggest_text": "人物の記録の修正、未登録の親族、出来事や出典を、写真やPDF付きで編集者へ提案できます。",
+  "ops.r270.osm_title": "任意のOpenStreetMap背景。",
+  "ops.r270.osm_text": "場所の指定、地図帳、人物のミニ地図を詳しい道路地図に切り替え、正確な位置を指し示せます。",
 } satisfies Strings<typeof en, "ja">;

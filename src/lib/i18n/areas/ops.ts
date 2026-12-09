@@ -108,6 +108,15 @@ export const en = {
   "ops.card_link": "See what's new",
   "ops.card_dismiss": "Dismiss",
 
+  "ops.r270.votes_title": "Family votes.",
+  "ops.r270.votes_text": "Ask the family a question with single or ranked choice, open or secret, with guests taking part where a vote allows them.",
+  "ops.r270.arms_title": "Coat-of-arms proposals.",
+  "ops.r270.arms_text": "Propose arms for a house, then let a steward accept them or put the designs to a family vote.",
+  "ops.r270.suggest_title": "Suggestions from the family.",
+  "ops.r270.suggest_text": "Suggest changes to a person's facts, a missing relative, an event or a source, with pictures or PDFs for editors to review.",
+  "ops.r270.osm_title": "Optional OpenStreetMap background.",
+  "ops.r270.osm_text": "Switch the place picker, the Atlas and a person's mini-map to detailed street maps whenever you want to pinpoint an exact location.",
+
   "ops.r260.code_title": "A sign-in code by email.",
   "ops.r260.code_text": "Where your server offers it: ask for a six-digit code at your confirmed address and sign in with it.",
   "ops.r260.device_title": "Back in after losing every device.",

@@ -189,4 +189,12 @@ export default {
   "ops.signins_password": "密码登录（30天）",
   "ops.signins_oidc": "单点登录（30天）",
   "ops.signins_email_code": "用邮件验证码登录（30天）",
+  "ops.r270.votes_title": "家族投票。",
+  "ops.r270.votes_text": "向家族发起单选或排序投票，可选公开或匿名，允许时访客也能参与。",
+  "ops.r270.arms_title": "纹章提案。",
+  "ops.r270.arms_text": "为家族分支提议纹章，由守护者直接采纳或交由家族投票决定。",
+  "ops.r270.suggest_title": "来自家族的建议。",
+  "ops.r270.suggest_text": "就人物资料修改、遗漏的亲属、生平事件或来源提交建议，并可附图片或 PDF 供编辑审核。",
+  "ops.r270.osm_title": "可选 OpenStreetMap 地图背景。",
+  "ops.r270.osm_text": "将地点标注、地图集和人物小地图切换为详细的街道地图，方便精准定位地点。",
 } satisfies Strings<typeof en, "zh-Hans">;

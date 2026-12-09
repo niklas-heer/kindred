@@ -193,4 +193,12 @@ export default {
   "ops.signins_password": "Aanmeldings met wagwoord (30 dae)",
   "ops.signins_oidc": "Aanmeldings met enkelaanmelding (30 dae)",
   "ops.signins_email_code": "Aanmeldings met ’n kode per e-pos (30 dae)",
+  "ops.r270.votes_title": "Familie-stemmings.",
+  "ops.r270.votes_text": "Vra die familie ’n vraag met enkel- of rangkeuse, openlik of geheim, met gaste wat deelneem waar ’n stemming dit toelaat.",
+  "ops.r270.arms_title": "Wapenvoorstelle.",
+  "ops.r270.arms_text": "Stel ’n wapen vir ’n huis voor en laat ’n rentmeester dit aanvaar of laat die familie daaroor stem.",
+  "ops.r270.suggest_title": "Voorstelle uit die familie.",
+  "ops.r270.suggest_text": "Stel wysigings aan iemand se gegewens, ’n ontbrekende familielid, ’n gebeurtenis of ’n bron voor, met foto’s of PDF’s vir redakteurs om na te gaan.",
+  "ops.r270.osm_title": "Opsionele OpenStreetMap-agtergrond.",
+  "ops.r270.osm_text": "Skakel die plek-kieser, die Atlas en ’n persoon se minikaart oor na gedetailleerde straatkaarte wanneer jy ’n plek presies wil aandui.",
 } satisfies Strings<typeof en, "af">;

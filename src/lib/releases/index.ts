@@ -31,6 +31,15 @@ const h = (title: Key, text: Key, audience: Audience = 'everyone'): Highlight =>
 export const RELEASES: readonly Release[] = [
   // Filled in by the release: 3 to 8 highlights.
   {
+    version: '2.7.0', date: '2026-12-09',
+    highlights: [
+      h('ops.r270.votes_title', 'ops.r270.votes_text'),
+      h('ops.r270.arms_title', 'ops.r270.arms_text'),
+      h('ops.r270.suggest_title', 'ops.r270.suggest_text'),
+      h('ops.r270.osm_title', 'ops.r270.osm_text'),
+    ],
+  },
+  {
     version: '2.6.0', date: '2026-11-14',
     highlights: [
       h('ops.r260.code_title', 'ops.r260.code_text'),

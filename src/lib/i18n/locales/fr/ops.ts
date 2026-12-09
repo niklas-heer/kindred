@@ -189,4 +189,12 @@ export default {
   "ops.signins_password": "Connexions par mot de passe (30 jours)",
   "ops.signins_oidc": "Connexions par authentification unique (30 jours)",
   "ops.signins_email_code": "Connexions avec un code par e-mail (30 jours)",
+  "ops.r270.votes_title": "Votes de la famille.",
+  "ops.r270.votes_text": "Pose une question à la famille à choix unique ou classé, ouvert ou secret, avec la participation des invités quand le vote le permet.",
+  "ops.r270.arms_title": "Propositions d’armoiries.",
+  "ops.r270.arms_text": "Propose des armoiries pour une maison, puis laisse un gardien les accepter ou soumettre les projets au vote de la famille.",
+  "ops.r270.suggest_title": "Suggestions de la famille.",
+  "ops.r270.suggest_text": "Suggère des modifications sur une personne, un proche manquant, un événement ou une source, avec photos ou PDF à relire par les éditeurs.",
+  "ops.r270.osm_title": "Fond OpenStreetMap facultatif.",
+  "ops.r270.osm_text": "Passe le sélecteur de lieu, l’Atlas et la mini-carte d’une personne sur des cartes routières détaillées pour placer un lieu avec précision.",
 } satisfies Strings<typeof en, "fr">;

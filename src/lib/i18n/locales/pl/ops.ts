@@ -208,4 +208,12 @@ export default {
   "ops.signins_password": "Logowania hasłem (30 dni)",
   "ops.signins_oidc": "Logowania przez SSO (30 dni)",
   "ops.signins_email_code": "Logowania kodem z e-maila (30 dni)",
+  "ops.r270.votes_title": "Głosowania rodzinne.",
+  "ops.r270.votes_text": "Zadaj rodzinie pytanie z wyborem pojedynczym lub rankingowym, jawne lub tajne, także z udziałem gości, jeśli głosowanie na to pozwala.",
+  "ops.r270.arms_title": "Propozycje herbów.",
+  "ops.r270.arms_text": "Zaproponuj herb dla rodu, a opiekun może go przyjąć lub poddać projekty pod głosowanie rodziny.",
+  "ops.r270.suggest_title": "Sugestie od rodziny.",
+  "ops.r270.suggest_text": "Zaproponuj poprawki danych osoby, brakującego krewnego, wydarzenie lub źródło, ze zdjęciami albo plikami PDF do oceny przez redaktorów.",
+  "ops.r270.osm_title": "Opcjonalne tło OpenStreetMap.",
+  "ops.r270.osm_text": "Przełącz wybór miejsca, Atlas i minimapę osoby na szczegółowe mapy drogowe, aby dokładnie wskazać położenie.",
 } satisfies Strings<typeof en, "pl">;

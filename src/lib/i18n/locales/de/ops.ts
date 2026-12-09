@@ -193,4 +193,12 @@ export default {
   "ops.signins_password": "Anmeldungen mit Passwort (30 Tage)",
   "ops.signins_oidc": "Anmeldungen per Single Sign-on (30 Tage)",
   "ops.signins_email_code": "Anmeldungen mit Code per E-Mail (30 Tage)",
+  "ops.r270.votes_title": "Familienabstimmungen.",
+  "ops.r270.votes_text": "Stelle der Familie eine Frage mit Einzel- oder Rangwahl, offen oder geheim, auch mit Gästen, wenn eine Abstimmung es erlaubt.",
+  "ops.r270.arms_title": "Wappenvorschläge.",
+  "ops.r270.arms_text": "Schlage ein Wappen für ein Haus vor und lass es von einer Verwalterin oder einem Verwalter annehmen oder in der Familie abstimmen.",
+  "ops.r270.suggest_title": "Vorschläge aus der Familie.",
+  "ops.r270.suggest_text": "Schlage Änderungen an Angaben einer Person, fehlende Verwandte, ein Ereignis oder eine Quelle vor, auch mit Bildern oder PDFs zur Prüfung.",
+  "ops.r270.osm_title": "Optionaler OpenStreetMap-Hintergrund.",
+  "ops.r270.osm_text": "Schalte Ortsauswahl, Atlas und Minikarte auf detaillierte Straßenkarten um, wenn du einen Ort genau setzen möchtest.",
 } satisfies Strings<typeof en, "de">;

@@ -189,4 +189,12 @@ export default {
   "ops.signins_password": "Inicios de sesión con contraseña (30 días)",
   "ops.signins_oidc": "Accesos con inicio de sesión único (30 días)",
   "ops.signins_email_code": "Accesos con código por correo (30 días)",
+  "ops.r270.votes_title": "Votaciones familiares.",
+  "ops.r270.votes_text": "Haz una pregunta a la familia con opción única o por orden de preferencia, abierta o secreta, con invitados si la votación lo permite.",
+  "ops.r270.arms_title": "Propuestas de escudos.",
+  "ops.r270.arms_text": "Propón un escudo para una casa y deja que un custodio lo acepte o que la familia vote los diseños.",
+  "ops.r270.suggest_title": "Sugerencias de la familia.",
+  "ops.r270.suggest_text": "Sugiere cambios en los datos de una persona, un familiar que falta, un hecho o una fuente, con fotos o PDF para que los editores los revisen.",
+  "ops.r270.osm_title": "Fondo opcional de OpenStreetMap.",
+  "ops.r270.osm_text": "Cambia el selector de lugares, el Atlas y el minimapa de cada persona a mapas callejeros detallados para ubicar un lugar con precisión.",
 } satisfies Strings<typeof en, "es">;
