@@ -7,7 +7,11 @@ moving to before you upgrade ([docs/self-host.md](docs/self-host.md), "Upgrading
 
 ## [Unreleased]
 
-Changes on `main` since 2.7.0. They are not in a release yet.
+Changes on `main` since 2.7.1. They are not in a release yet.
+
+## [2.7.1] - 2026-12-11
+
+A usability fix for the **Ask to join** dialog and disabled buttons across the app. No database or setting changes.
 
 ### Fixed
 - **Ask to join** now focuses "Your name" when opened (instead of jumping into the tree search below it), fills "Your name" automatically when a guest picks themselves in the tree, focuses an empty name field on submit, and styles disabled `.btn` controls as clearly inactive across the app.
@@ -585,7 +589,8 @@ on Node 26 with SQLite or on Cloudflare Workers with D1 and R2.
 Read the [release notes](docs/releases/v2.0.0.md) for the full list and for moving from v1 (also
 [docs/migration-plan.md](docs/migration-plan.md)). Cloudflare Access installs must set `KINDRED_AUTH=cloudflare-access` before deploying.
 
-[Unreleased]: https://github.com/niklas-heer/kindred/compare/v2.7.0...HEAD
+[Unreleased]: https://github.com/niklas-heer/kindred/compare/v2.7.1...HEAD
+[2.7.1]: https://github.com/niklas-heer/kindred/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/niklas-heer/kindred/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/niklas-heer/kindred/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/niklas-heer/kindred/compare/v2.4.1...v2.5.0
