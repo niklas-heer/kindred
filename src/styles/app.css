@@ -331,16 +331,16 @@ h1, h2, h3, h4 { text-wrap: balance; }
 .btn > svg { flex: none; }
 /* Things press: a button, tab or card gives by a pixel under the finger. */
 .btn:active:not(:disabled) { transform: translateY(1px); }
-.btn:hover { background: var(--panel-3); }
+.btn:hover:not(:disabled) { background: var(--panel-3); }
 .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; font-weight: 600; }
-.btn.primary:hover { filter: brightness(1.08); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
 .btn.ghost { background: transparent; border-color: transparent; }
-.btn.ghost:hover { background: var(--panel-2); }
+.btn.ghost:hover:not(:disabled) { background: var(--panel-2); }
 .btn.icon { width: var(--ctl-sm); padding: 0; justify-content: center; flex: none; }
 .btn[aria-pressed='true'] { background: var(--panel-3); border-color: var(--edge); }
 [data-theme='codex'] .btn { border-color: #0b0e13; box-shadow: inset 0 0 0 1px #b8954f33; background: linear-gradient(180deg, #2e384b, #222a39); }
-[data-theme='codex'] .btn:hover { background: linear-gradient(180deg, #3a4660, #2a3447); }
+[data-theme='codex'] .btn:hover:not(:disabled) { background: linear-gradient(180deg, #3a4660, #2a3447); }
 [data-theme='codex'] .btn.primary { background: linear-gradient(180deg, #f0cf83, #b8913f); color: #1a1408; box-shadow: inset 0 1px 0 #fff6, 0 1px 2px #0008; }
 [data-theme='codex'] .btn[aria-pressed='true'] { background: linear-gradient(180deg, #4a3d22, #352b17); box-shadow: inset 0 0 0 1px var(--edge); }
 /* Pressed in Codex: the lacquer darkens and the primary's top highlight goes out. */
@@ -349,14 +349,16 @@ h1, h2, h3, h4 { text-wrap: balance; }
 .btn.primary:active:not(:disabled) { filter: brightness(0.94); }
 /* Ghost buttons stay ghosts in every theme, pressed or not; a pressed ghost only tints its icon. */
 .btn.ghost, [data-theme='codex'] .btn.ghost { background: transparent; border-color: transparent; box-shadow: none; }
-.btn.ghost:hover, [data-theme='codex'] .btn.ghost:hover { background: var(--panel-2); }
-[data-theme='codex'] .btn.ghost:hover { background: #ffffff0d; box-shadow: inset 0 0 0 1px #b8954f33; }
+.btn.ghost:hover:not(:disabled), [data-theme='codex'] .btn.ghost:hover:not(:disabled) { background: var(--panel-2); }
+[data-theme='codex'] .btn.ghost:hover:not(:disabled) { background: #ffffff0d; box-shadow: inset 0 0 0 1px #b8954f33; }
 .btn.ghost:focus-visible { box-shadow: var(--focus-ring); }
 .btn.ghost[aria-pressed] { background: transparent; box-shadow: none; }
-.btn.ghost[aria-pressed]:hover { background: var(--panel-2); }
+.btn.ghost[aria-pressed]:hover:not(:disabled) { background: var(--panel-2); }
 .btn.ghost[aria-pressed='false'] { color: var(--muted); }
 .btn.ghost[aria-pressed='true'] { color: var(--accent); }
 [data-theme='night'] .btn.primary { background: linear-gradient(180deg, #ebb46c, #d49446); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary:disabled, [data-theme='codex'] .btn.primary:disabled { filter: saturate(0.45); box-shadow: none; }
 
 .input {
   height: var(--ctl); padding: 0 10px; width: 100%;

@@ -35,8 +35,24 @@ test('ask to join: guest asks with a passkey, steward approves, new member signs
   await expect(invite).toBeVisible();
   await invite.getByRole('button', { name: 'Ask to join' }).click();
   const form = guest.getByRole('dialog', { name: 'Ask to join' });
-  await form.getByLabel('Your name').fill(NEWCOMER);
+  // Focus starts in "Your name", not in the tree search below it, and the submit button looks disabled until the guest answers who they are.
+  await expect(form.getByLabel('Your name')).toBeFocused();
+  const submit = form.getByRole('button', { name: 'Create a passkey and send' });
+  await expect(submit).toBeDisabled();
+  const disabledStyle = await submit.evaluate((el) => { const s = getComputedStyle(el); return { opacity: parseFloat(s.opacity), cursor: s.cursor }; });
+  expect(disabledStyle.opacity).toBeLessThan(0.8);
+  expect(disabledStyle.cursor).toBe('not-allowed');
+  // Picking yourself in the tree fills "Your name" when it was left empty; clearing it and clicking submit focuses the empty field instead of doing nothing.
+  await form.locator('.who-list button').first().click();
+  await form.getByRole('button', { name: 'Yes, this is me' }).click();
+  const pickedName = await form.getByLabel('Your name').inputValue();
+  expect(pickedName.trim().length).toBeGreaterThan(0);
+  await form.getByRole('button', { name: 'Change' }).click();
+  await form.getByLabel('Your name').fill('');
   await form.getByRole('button', { name: 'I’m not in the tree yet' }).click();
+  await submit.click();
+  await expect(form.getByLabel('Your name')).toBeFocused();
+  await form.getByLabel('Your name').fill(NEWCOMER);
   await form.getByLabel(/A short message/).fill('I am the cousin from Windhoek.');
   const preview = form.getByRole('region', { name: 'What the stewards will receive' });
   await expect(preview.getByText(NEWCOMER)).toBeVisible();
@@ -44,7 +60,7 @@ test('ask to join: guest asks with a passkey, steward approves, new member signs
   await settled(guest);
   await checkAxe(guest, 'ask to join form');
   expect(await guest.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'no sideways scrolling at 390 px').toBe(true);
-  await form.getByRole('button', { name: 'Create a passkey and send' }).click();
+  await submit.click();
   await expect(form).toBeHidden();
   await expect(guest.getByRole('complementary', { name: 'Waiting for a steward' })).toBeVisible();
 

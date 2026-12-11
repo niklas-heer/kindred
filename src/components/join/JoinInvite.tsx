@@ -3,7 +3,7 @@
 // yes, the button that signs the new member in with that passkey. Server rules: src/lib/auth/join.server.ts.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Clock, KeyRound, UserPlus, X } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { WhoPicker } from '~/components/FirstRun';
 import { Portrait } from '~/components/Portrait';
 import { Dialog } from '~/components/ui/Dialog';
@@ -133,12 +133,23 @@ function JoinDialog({ open, tree, onClose }: { open: boolean; tree: string; onCl
   const ctx = open ? browserContext() : { timeZone: '', language: '' };
   const nameId = useId();
   const messageId = useId();
+  const nameRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (open) setSupported(passkeysSupported()); }, [open]);
 
   const chosen = person && person !== BROWSING ? f.byId.get(person) : undefined;
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (choosing) return;
+    if (!name.trim()) {
+      setName('');
+      const el = nameRef.current;
+      if (el) {
+        el.focus();
+        el.scrollIntoView({ block: 'center' });
+        requestAnimationFrame(() => el.reportValidity());
+      }
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -158,7 +169,7 @@ function JoinDialog({ open, tree, onClose }: { open: boolean; tree: string; onCl
       footer={
         <>
           <button className="btn" type="button" onClick={onClose}>{t('common.cancel')}</button>
-          <button className="btn primary" form="join-form" disabled={busy || (!supported && !byPassword) || choosing || !name.trim() || (byPassword && !newPasswordReady(username, password))}><KeyRound size={16} /> {busy ? t('join.sending') : t('join.send')}</button>
+          <button className="btn primary" form="join-form" disabled={busy || (!supported && !byPassword) || choosing || (byPassword && !newPasswordReady(username, password))}><KeyRound size={16} /> {busy ? t('join.sending') : t('join.send')}</button>
         </>
       }
     >
@@ -167,14 +178,26 @@ function JoinDialog({ open, tree, onClose }: { open: boolean; tree: string; onCl
         <form id="join-form" onSubmit={(e) => void send(e)}>
           <label className="field" htmlFor={nameId}>
             <span>{t('join.your_name')}</span>
-            <input id={nameId} className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required autoComplete="name" />
+            <input ref={nameRef} id={nameId} className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required autoComplete="name" />
           </label>
         </form>
         <fieldset className="join-who">
           <legend>{t('join.who_label')}</legend>
           {choosing ? (
             <>
-              <WhoPicker f={f} tree={tree} initialQuery={name} onChoose={(id) => { setPerson(id); setChoosing(false); }} />
+              <WhoPicker
+                f={f}
+                tree={tree}
+                initialQuery={name}
+                onChoose={(id) => {
+                  setPerson(id);
+                  setChoosing(false);
+                  if (!name.trim()) {
+                    const p = f.byId.get(id);
+                    if (p) setName(displayName(p, f).slice(0, 60));
+                  }
+                }}
+              />
               <button type="button" className="btn" onClick={() => { setPerson(BROWSING); setChoosing(false); }}>{t('join.not_in_tree')}</button>
             </>
           ) : (

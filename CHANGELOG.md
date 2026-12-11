@@ -9,6 +9,9 @@ moving to before you upgrade ([docs/self-host.md](docs/self-host.md), "Upgrading
 
 Changes on `main` since 2.7.0. They are not in a release yet.
 
+### Fixed
+- **Ask to join** now focuses "Your name" when opened (instead of jumping into the tree search below it), fills "Your name" automatically when a guest picks themselves in the tree, focuses an empty name field on submit, and styles disabled `.btn` controls as clearly inactive across the app.
+
 ## [2.7.0] - 2026-12-09
 
 Family votes, coat-of-arms proposals, suggestions from the family, and an optional OpenStreetMap map background. Read the [release notes](docs/releases/v2.7.0.md) before upgrading.

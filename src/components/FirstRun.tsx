@@ -110,7 +110,7 @@ function WhoAreYou({ open, onChoose, onLater, familyName }: { open: boolean; onC
       title={<>{crest && <span className="who-crest" aria-hidden><Arms arms={crest.arms} size={56} /></span>}<span className="who-title">{t("firstrun.who_are_you_in_this_family")}</span></>}
       description={<>{richText(t, 'firstrun.names_everyone', { family: <b>{familyName}</b> })}</>}
     >
-      <WhoChooser f={f} tree={tree} onChoose={onChoose} name={name} />
+      <WhoChooser f={f} tree={tree} onChoose={onChoose} name={name} autoFocus />
     </Dialog>
   );
 }
@@ -201,7 +201,7 @@ export function WhoPicker({ f, tree, onChoose, autoFocus, initialQuery }: { f: F
           className="input"
           value={q}
           autoFocus={autoFocus}
-          data-autofocus
+          data-autofocus={autoFocus || undefined}
           onChange={(e) => setQ(e.target.value)}
           // The prefilled name is selected, so typing another replaces it.
           onFocus={(e) => { if (!selectedOnce.current && initialQuery) { selectedOnce.current = true; e.target.select(); } }}
