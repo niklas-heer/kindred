@@ -10,6 +10,7 @@ moving to before you upgrade ([docs/self-host.md](docs/self-host.md), "Upgrading
 Changes on `main` since 2.7.1. They are not in a release yet.
 
 ### Added
+- Editors and stewards can attach images and PDFs when creating or editing a source. Members can open the files. A failed transfer can be retried without creating a second source.
 - Editors and stewards can download a GEDCOM ZIP with the images and PDFs attached to sources. Extract the ZIP before importing the GEDCOM in another program.
 
 ## [2.7.1] - 2026-12-11

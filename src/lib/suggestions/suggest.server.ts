@@ -47,14 +47,13 @@ import { AFTER_DEATH, EVENT_TYPES, type EventType } from '../events.ts';
 import { needsMember, type Who } from '../feed/posts.server.ts';
 import { MAX_FURTHER, MAX_FURTHER_LENGTH } from '../further-given.ts';
 import { refuseReadOnly } from '../read-only.ts';
-import { checkDocument } from '../research.ts';
 import { cleanComment } from '../responses.ts';
 import { can, needs as lowestRole, type Action } from '../roles.ts';
-import { stripMetadata } from '../strip-metadata.ts';
 import type { GParent, GUnion } from '../types.ts';
+import { checkedFile, cleanFileName, FILE_EXT } from '../uploaded-file.server.ts';
 import { MAX_GUEST_NAME } from '../votes/types.ts';
 import {
-  FILE_TYPES, GUEST_WAITING_PER_LINK, GUEST_WAITING_PER_NETWORK, MAX_FILE_BYTES, MAX_FILES, MAX_NOTE, MEMBER_WAITING, PENDING_BYTES,
+  GUEST_WAITING_PER_LINK, GUEST_WAITING_PER_NETWORK, MAX_FILES, MAX_NOTE, MEMBER_WAITING, PENDING_BYTES,
   SUGGESTION_KINDS, type DetailsPayload, type SuggestionKind, type SuggestionPayload,
 } from './types.ts';
 
@@ -471,24 +470,11 @@ function ownerCheck(by: Suggester) {
 
 // ---------- files ----------
 
-const EXT: Record<(typeof FILE_TYPES)[number], string> = {
-  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf',
-};
-
-/** The file's bytes to store: of a type the suggestion takes, its bytes agreeing with it, a picture without its metadata. */
-async function checkedBytes(mime: string, bytes: Uint8Array): Promise<Uint8Array> {
-  if (!(FILE_TYPES as readonly string[]).includes(mime)) throw err('file_type');
-  if (!bytes.length) throw err('empty');
-  if (bytes.length > MAX_FILE_BYTES) throw err('file_size');
-  // The research documents' check: the bytes decide the type, and a PDF with active content is refused.
-  if ('refused' in (await checkDocument(bytes, mime))) throw err('file_type');
-  const clean = stripMetadata(bytes, mime);
-  if (!clean) throw err('file_type');
-  return clean;
-}
+/** The file's bytes to store, checked as a source's file is (uploaded-file.server.ts). */
+const checkedBytes = (mime: string, bytes: Uint8Array) => checkedFile(mime, bytes, err);
 
 /** A file's name as shown to reviewers: without a path, on one line, at most 200 characters. */
-const fileName = (name: string) => oneLine(name.split(/[\\/]/).pop() ?? '').slice(0, 200) || 'file';
+const fileName = cleanFileName;
 
 /** The family's waiting suggestions' files, in bytes. */
 const PENDING_SUM = "SELECT coalesce(sum(f.size), 0) FROM suggestion_file f JOIN suggestion s ON s.id = f.suggestion WHERE s.status = 'waiting'";
@@ -549,7 +535,7 @@ export async function addSuggestionFile(
     const pending = (await d.get<{ n: number }>(`SELECT (${PENDING_SUM}) AS n`))?.n ?? 0;
     if (pending + bytes.length > PENDING_BYTES) throw err('pending');
     const id = crypto.randomUUID();
-    const key = `suggest/${crypto.randomUUID()}.${EXT[file.mime as keyof typeof EXT]}`;
+    const key = `suggest/${crypto.randomUUID()}.${FILE_EXT[file.mime as keyof typeof FILE_EXT]}`;
     await media.put(tree, key, bytes, file.mime);
     return {
       writes: [

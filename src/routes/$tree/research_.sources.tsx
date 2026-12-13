@@ -112,7 +112,7 @@ function SourceCard({ tree, s, canEdit, onEdit }: { tree: string; s: Source; can
       )}
       {s.note && <p className="source-card-meta">{s.note}</p>}
       {s.files.length > 0 && (
-        // Files an approved suggestion brought (docs/suggestions.md), served to members alone.
+        // Files an approved suggestion brought (docs/suggestions.md) or an editor added, served to members alone.
         <ul className="source-card-files" aria-label={t('suggest.source_files')}>
           {s.files.map((file) => (
             <li key={file.key} className="source-card-meta">

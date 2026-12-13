@@ -53,12 +53,35 @@ taken out when it is attached.
 - **Approved**: the files move to `source/` and become the files of a source (the one suggested, or one made for the change,
   which cites the facts it changed). Sources and their files are for members only. A moving file is counted once against the
   family's storage cap, so a full family can still approve; a family over its cap (one lowered since) is told its storage is
-  full before the approval writes anything. A source's files cannot yet be removed or put in another order on the source's
-  page: deleting the source deletes them (the sweep takes the stored objects).
+  full before the approval writes anything. An editor can remove any of a source's files in its dialog on the Sources page
+  (see "A source's own files" below); they cannot yet be put in another order. Deleting the source deletes them (the sweep
+  takes the stored objects).
 - **Deleted** when the suggestion is declined, expires or is withdrawn, and when an approval is closed as partly applied.
 - **Stray files**: deleting a person or a source deletes its rows but not the stored objects. The daily `suggestions` job deletes
   an object under `suggest/` or `source/` that no row names, but only once it is **30 days old**, so an upload whose row is about
   to be written and a restore that brings old rows back are both safe.
+
+### A source's own files
+
+An editor (`edit-person`) can also attach pictures and PDFs to a source directly, without a suggestion: in the source's
+dialog on the Sources page, or when making a source from "Cite a source" on a person's Edit tab. The checks are a
+suggestion file's (the same helper, `src/lib/uploaded-file.server.ts`): JPEG, PNG, WebP or PDF, at most 10 MB, the bytes
+must agree with the type, a PDF with active content is refused, and a picture loses its metadata. A source takes at most 20
+files this way (`MAX_SOURCE_FILES`; an approval may add its files beyond that). They are stored under `source/` through the
+counted store, so they count against the family's storage cap, and listed after the source's other files.
+
+- **Uploading**: `POST /api/source-upload/<tree>/<source id>`, one file per request. The role, the read-only checks (a demo,
+  a steward's preview) and room for another file are checked before the body is read, and the body is read only up to 10 MB.
+  Each upload carries a retry key (`X-Op-Key`) bound to the editor and to the file's name, type and bytes, so sending it again
+  after a lost answer stores it once.
+- **Saving the dialog** runs in steps: the source's fields (only when they changed, or for a new source), then each removal,
+  then each new file with its progress. When a step fails, the dialog stays open and says which file did not go; the source is
+  saved by then, and saving again does only what is left, never making a second source.
+- **Removing** a file deletes its row, then its stored object, so the family's storage is free again at once. Removing one
+  already gone is not an error. This works the same for a file an approved suggestion brought.
+- **History**: adding or removing a file is a change of the source; the history row names the files before and after.
+- **Stray uploads**: an upload whose row the database surely did not write is deleted at once; one whose outcome is unknown (a
+  lost connection while saving) is left to the daily sweep above.
 
 ## Approving
 
@@ -119,7 +142,7 @@ review, to a device unopened for 35 days, or to the suggester themselves, and a 
 | --- | --- | --- |
 | A member's suggestion | the family's database: kind, person, values, note, status, reason, dates, the name shown and the person they stand for | approved: with the family's records, as the change it made. Declined, expired or withdrawn: 90 days after that, the daily `suggestions` job deletes its values, note, the values on record it was made against and the reason; its kind, person, status, dates and the name shown stay |
 | A guest's suggestion | the same, with the **name they gave**, a **hash of their cookie** (different in each family), the share link and a **network value** (18 bits of an HMAC of the network under the server's secret; never the address, and it cannot be matched back to one) | as a member's, the name too (the history shows it as "suggested by"); the guest sees it for 90 days after it was decided. 90 days after it was decided, expired or withdrawn, the daily `suggestions` job also deletes the hash of the cookie, the link and the network value |
-| Files | media storage, under `suggest/` while pending, `source/` once approved | pending files are deleted on decline, expiry, withdrawal or closing; approved files are a source's |
+| Files | media storage, under `suggest/` while pending, `source/` once approved (or uploaded to a source by an editor) | pending files are deleted on decline, expiry, withdrawal or closing; a source's files stay until an editor removes them or deletes the source |
 
 - **Deleting a member's account** ([gdpr.md](gdpr.md)): their suggestions, waiting ones too, are kept (they may hold a fact the
   family wants) under **A former member**: the account id becomes a random pseudonym, the person they stood for in the tree is

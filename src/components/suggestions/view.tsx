@@ -181,11 +181,7 @@ export function headingOf(v: Pick<SuggestionView, 'kind' | 'person' | 'payload'>
   }
 }
 
-/** A file's size in words a reader knows: kB below a megabyte, else MB with one decimal. */
-export function sizeText(bytes: number, locale: string): string {
-  const mb = bytes / (1024 * 1024);
-  return mb < 1 ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.max(1, bytes / 1024))} kB` : `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(mb)} MB`;
-}
+export { sizeText } from '~/lib/file-upload';
 
 /** The current value of a correction's field for "now", as the reviewer reads it. */
 export const nowOf = (v: SuggestionView, r: Row): FactValue | undefined => (v.current ? v.current[r.path] : undefined);

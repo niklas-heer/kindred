@@ -1,7 +1,8 @@
 // Server functions for sources and citations. Each handler starts with the role check (src/lib/auth/guard.server.ts), then
 // calls sources.server.ts, which checks again and keeps the data true.
 //   member (viewer and up, never a guest): the sources, what cites them, and a person's citations
-//   edit-person (editor): add, change and remove sources and citations, and the Needed page's "born, no source"
+//   edit-person (editor): add, change and remove sources and citations, remove a source's files (uploading one is the
+//                         route src/routes/api/source-upload.$tree.$id.ts), and the Needed page's "born, no source"
 import { queryOptions } from '@tanstack/react-query';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
@@ -9,6 +10,7 @@ import type { Member } from './auth/guard.server';
 import { validDate } from './dates';
 import { QUALITIES } from './events.ts';
 import { readerOf } from './events.functions';
+import { SOURCE_FILE_KEY } from './suggestions/types';
 
 const tree = z.string().regex(/^[a-z0-9-]+$/).max(64);
 const id = z.string().min(1).max(120);
@@ -82,6 +84,13 @@ export const removeSource = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const m = await (await guard()).requireCan(data.tree, 'edit-person');
     return (await server()).removeSource(data.tree, readerOf(m), data.id, data.citations, opOf(m, data));
+  });
+
+export const removeSourceFile = createServerFn({ method: 'POST' })
+  .validator(z.object({ tree, source: id, key: z.string().regex(SOURCE_FILE_KEY), opKey }))
+  .handler(async ({ data }) => {
+    const m = await (await guard()).requireCan(data.tree, 'edit-person');
+    return (await server()).removeSourceFile(data.tree, readerOf(m), data.source, data.key, opOf(m, data));
   });
 
 const fact = z.discriminatedUnion('fact', [

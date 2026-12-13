@@ -54,3 +54,16 @@
 /* A fact with sources reads differently from one without, and looks like the button it is. */
 .chip.life-count { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 .chip.life-count:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* A source's files in its dialog: those it has, those chosen to add, and the picker. */
+.life-files { display: grid; gap: 6px; justify-items: start; }
+.life-files-label { font-size: var(--fs-2, 0.8125rem); color: var(--muted); }
+.life-files-hint { margin: 0; font-size: var(--fs-2, 0.8125rem); }
+.life-file-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; width: 100%; font-size: var(--fs-3); }
+.life-file-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.life-file-list li[data-removing] .life-file-name { text-decoration: line-through; color: var(--muted); }
+.life-file-name { overflow-wrap: anywhere; }
+.life-file-list progress { width: 120px; accent-color: var(--accent); }
+.life-pick { cursor: pointer; }
+.life-pick:focus-within { box-shadow: var(--focus-ring); }
+.life-pick[aria-disabled] { opacity: 0.6; pointer-events: none; }

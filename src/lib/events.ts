@@ -110,11 +110,14 @@ export interface Source {
   /** How many facts cite it. */
   citations: number;
   /**
-   * Its files, in order (tree migration 0039; an approved suggestion's): `key` is what /api/source-file/<tree>/<key> takes
-   * (the storage key without `source/`).
+   * Its files, in order (tree migration 0039): an approved suggestion's, or uploaded by an editor. `key` is what
+   * /api/source-file/<tree>/<key> takes (the storage key without `source/`).
    */
   files: { key: string; name: string; mime: string }[];
 }
+
+/** The most files an editor may upload to one source (an approved suggestion's files are added on top). */
+export const MAX_SOURCE_FILES = 20;
 
 export interface SourceInput {
   id?: string;

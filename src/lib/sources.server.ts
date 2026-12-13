@@ -4,18 +4,25 @@
 // Sources and citations are for members: a share-link guest gets none of them (the server functions use `requireMember`,
 // and every read here refuses a guest as well). Changing them is an editor's (`edit-person`), as changing the facts is.
 // A source linked to a private research document shows that link only to those who may see private research.
-// A source's files (`source_file`, an approved suggestion's) are listed with it, and served to members alone
-// (src/routes/api/source-file.$tree.$key.ts).
+// A source's files (`source_file`) are listed with it, and served to members alone (src/routes/api/source-file.$tree.$key.ts).
+// They come from an approved suggestion (suggestions/review.server.ts) or straight from an editor: `addSourceFile` takes one
+// picture or PDF at a time from the upload route (src/routes/api/source-upload.$tree.$id.ts), checked as a suggestion's file
+// is (uploaded-file.server.ts), stored under `source/` through the counted media store and listed after the source's other
+// files; `removeSourceFile` takes one away, with its stored object. Both are changes of the source, so the history names the
+// files before and after. An upload a batch does not take is deleted again; one whose fate is unknown (a lost connection)
+// stays for the daily sweep (suggestions/expiry.server.ts), which deletes an object under `source/` no row names.
 //
 // Deleting a source: the database refuses to drop a source that a citation uses (migration 0024). `removeSource` takes the
 // number of citations the editor was shown and confirmed; it deletes those citations and the source in one batch, guarded on
 // that number, so a citation added meanwhile makes the editor confirm again rather than vanish unseen.
 import { fail } from './auth/guard.server';
 import { notMember } from './auth/errors';
-import { added, change, db, guard, once, q, removed, type Db, type OnceOptions, type OpKey, type Query } from './db.server';
+import { added, change, db, guard, media, once, q, removed, type Db, type OnceOptions, type OpKey, type Query } from './db.server';
 import { needsEditor, type LifeReader } from './events.server';
-import type { Citation, CitationInput, EventType, Fact, Quality, Source, SourceInput } from './events.ts';
+import { MAX_SOURCE_FILES, type Citation, type CitationInput, type EventType, type Fact, type Quality, type Source, type SourceInput } from './events.ts';
+import { refuseReadOnly } from './read-only.ts';
 import { seesPrivateResearch } from './research.ts';
+import { checkedFile, cleanFileName, FILE_EXT } from './uploaded-file.server.ts';
 
 const now = () => new Date().toISOString();
 /** Where a source's files are in media storage (`source_file.media_key`). */
@@ -269,6 +276,99 @@ export function removeCitation(tree: string, who: LifeReader, id: string, op: Op
       writes: [guard('EXISTS (SELECT 1 FROM citation WHERE id = ?)', id), q('DELETE FROM citation WHERE id = ?', id)],
       history: [removed('citation', id, { label: had.title, person: had.person ?? await factPerson(d, had.event, had.partnership) })],
       result: undefined,
+    };
+  });
+}
+
+// ---------- a source's files ----------
+
+const err = (code: string) => new Error(`sources.err.${code}`);
+
+/** A source's title and its files in order, as read in `d`; refused as gone when the source is not there. */
+async function filesOf(d: Db, source: string): Promise<{ title: string; files: { key: string; name: string; ord: number }[] }> {
+  const s = await d.get<{ title: string }>('SELECT title FROM source WHERE id = ?', source);
+  if (!s) throw err('gone');
+  const files = await d.all<{ key: string; name: string; ord: number }>('SELECT media_key AS key, name, ord FROM source_file WHERE source = ? ORDER BY ord, rowid', source);
+  return { title: s.title, files };
+}
+
+/** The files' names as the history shows them: in order, comma-separated, null for none. */
+const namesOf = (files: { name: string }[]) => files.map((f) => f.name).join(', ') || null;
+
+/**
+ * Whether this editor may upload a file to `source` now, refused as `addSourceFile` would be: asked by the upload route
+ * before it reads the body, so a request that cannot be taken costs no upload. The retry of an upload that was already
+ * stored (`opKey` found) is let through, for `once` to answer with what it stored, even when that file filled the source.
+ */
+export async function maySourceUpload(tree: string, who: LifeReader, source: string, opKey?: string): Promise<void> {
+  refuseReadOnly();
+  needsEditor(who);
+  const d = db(tree);
+  if (opKey && (await d.get('SELECT 1 AS x FROM op WHERE key = ?', opKey))) return;
+  if ((await filesOf(d, source)).files.length >= MAX_SOURCE_FILES) throw err('files');
+}
+
+/**
+ * Adds one picture or PDF to the end of a source's files. The bytes are checked first (type, size, active content, metadata
+ * stripped), then stored under `source/<uuid>.<ext>` through the counted media store, so the family's storage limit holds,
+ * and listed in one batch guarded on the source and its files as read: two uploads at once each get their own place, and a
+ * source deleted meanwhile takes no row. With a retry key, sending the same file again after a lost answer stores nothing
+ * more. Returns the file's key as /api/source-file takes it.
+ */
+export async function addSourceFile(
+  tree: string, who: LifeReader, source: string, file: { name: string; mime: string; bytes: Uint8Array }, op?: OpKey,
+): Promise<{ key: string }> {
+  refuseReadOnly();
+  needsEditor(who);
+  const bytes = await checkedFile(file.mime, file.bytes, err);
+  const name = cleanFileName(file.name);
+  return once(tree, op, 'addSourceFile', async (d) => {
+    needsEditor(who);
+    const at = await filesOf(d, source);
+    if (at.files.length >= MAX_SOURCE_FILES) throw err('files');
+    const key = `${SOURCE_FILES}${crypto.randomUUID()}.${FILE_EXT[file.mime as keyof typeof FILE_EXT]}`;
+    await media.put(tree, key, bytes, file.mime);
+    const ord = at.files.reduce((m, f) => Math.max(m, f.ord), -1) + 1;
+    return {
+      writes: [
+        guard('EXISTS (SELECT 1 FROM source WHERE id = ?)', source),
+        // Its files as read: an upload or a removal meanwhile makes the plan read them again, so the history stays true.
+        guard('(SELECT count(*) FROM source_file WHERE source = ?) = ?', source, at.files.length),
+        q('INSERT INTO source_file (source, media_key, mime, name, ord, added_at) VALUES (?, ?, ?, ?, ?, ?)', source, key, file.mime, name, ord, now()),
+      ],
+      history: change('source', source, { files: namesOf(at.files) }, { files: namesOf([...at.files, { name }]) }, { label: at.title }),
+      result: { key: key.slice(SOURCE_FILES.length) },
+      // A batch that surely wrote nothing gives the upload back; otherwise the sweep takes it if no row names it.
+      abandon: () => media.delete(tree, key).catch((e) => console.error('sources.err.delete_failed', key, e)),
+    };
+  });
+}
+
+/**
+ * Removes one file from a source: its row, then (once that committed) its stored object, so the family's storage is free
+ * again at once. A file already gone is not an error, so a retry after a lost answer is quiet.
+ */
+export function removeSourceFile(tree: string, who: LifeReader, source: string, key: string, op: OpKey | undefined): Promise<void> {
+  return once(tree, op, 'removeSourceFile', async (d) => {
+    needsEditor(who);
+    const mediaKey = `${SOURCE_FILES}${key}`;
+    const s = await d.get<{ title: string }>('SELECT title FROM source WHERE id = ?', source);
+    const files = s ? (await filesOf(d, source)).files : [];
+    if (!s || !files.some((f) => f.key === mediaKey)) return { writes: [], history: [], result: undefined };
+    const rest = files.filter((f) => f.key !== mediaKey);
+    return {
+      writes: [
+        guard('(SELECT count(*) FROM source_file WHERE source = ?) = ?', source, files.length),
+        guard('EXISTS (SELECT 1 FROM source_file WHERE source = ? AND media_key = ?)', source, mediaKey),
+        q('DELETE FROM source_file WHERE source = ? AND media_key = ?', source, mediaKey),
+      ],
+      history: change('source', source, { files: namesOf(files) }, { files: namesOf(rest) }, { label: s.title }),
+      result: undefined,
+      after: async () => {
+        // Kept while any row still names it; a failed delete is left for the sweep.
+        if (await db(tree).get('SELECT 1 AS x FROM source_file WHERE media_key = ?', mediaKey)) return;
+        await media.delete(tree, mediaKey).catch((e) => console.error('sources.err.delete_failed', mediaKey, e));
+      },
     };
   });
 }

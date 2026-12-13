@@ -24,7 +24,7 @@ both what the browser shows and what the server allows.
 | Add research (a project, a document, a note, a link), and change your own | Contributor |
 | Change or remove anyone's research; mark research private | Editor |
 | Edit or add a person, a link, a place or a contact; remove a person | Editor |
-| Add, change and remove life events, sources and citations | Editor |
+| Add, change and remove life events, sources and citations, and a source's files | Editor |
 | Export the family (GEDCOM or Markdown) | Editor |
 | Edit a house and its arms | Steward |
 | Manage access | Steward |

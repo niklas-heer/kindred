@@ -79,6 +79,7 @@ import { Route as ApiQuizPictureTreeDayRouteImport } from './routes/api/quiz-pic
 import { Route as ApiRecipeTreeKeyRouteImport } from './routes/api/recipe.$tree.$key'
 import { Route as ApiResearchTreeKeyRouteImport } from './routes/api/research.$tree.$key'
 import { Route as ApiSourceFileTreeKeyRouteImport } from './routes/api/source-file.$tree.$key'
+import { Route as ApiSourceUploadTreeIdRouteImport } from './routes/api/source-upload.$tree.$id'
 import { Route as ApiSuggestionFileTreeIdRouteImport } from './routes/api/suggestion-file.$tree.$id'
 import { Route as ApiSuggestionUploadTreeIdRouteImport } from './routes/api/suggestion-upload.$tree.$id'
 import { Route as ApiAuthOidcProviderCallbackRouteImport } from './routes/api/auth/oidc.$provider.callback'
@@ -433,6 +434,11 @@ const ApiSourceFileTreeKeyRoute = ApiSourceFileTreeKeyRouteImport.update({
   path: '/api/source-file/$tree/$key',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSourceUploadTreeIdRoute = ApiSourceUploadTreeIdRouteImport.update({
+  id: '/api/source-upload/$tree/$id',
+  path: '/api/source-upload/$tree/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSuggestionFileTreeIdRoute = ApiSuggestionFileTreeIdRouteImport.update({
   id: '/api/suggestion-file/$tree/$id',
   path: '/api/suggestion-file/$tree/$id',
@@ -522,6 +528,7 @@ export interface FileRoutesByFullPath {
   '/api/recipe/$tree/$key': typeof ApiRecipeTreeKeyRoute
   '/api/research/$tree/$key': typeof ApiResearchTreeKeyRoute
   '/api/source-file/$tree/$key': typeof ApiSourceFileTreeKeyRoute
+  '/api/source-upload/$tree/$id': typeof ApiSourceUploadTreeIdRoute
   '/api/suggestion-file/$tree/$id': typeof ApiSuggestionFileTreeIdRoute
   '/api/suggestion-upload/$tree/$id': typeof ApiSuggestionUploadTreeIdRoute
   '/api/auth/oidc/$provider/callback': typeof ApiAuthOidcProviderCallbackRoute
@@ -596,6 +603,7 @@ export interface FileRoutesByTo {
   '/api/recipe/$tree/$key': typeof ApiRecipeTreeKeyRoute
   '/api/research/$tree/$key': typeof ApiResearchTreeKeyRoute
   '/api/source-file/$tree/$key': typeof ApiSourceFileTreeKeyRoute
+  '/api/source-upload/$tree/$id': typeof ApiSourceUploadTreeIdRoute
   '/api/suggestion-file/$tree/$id': typeof ApiSuggestionFileTreeIdRoute
   '/api/suggestion-upload/$tree/$id': typeof ApiSuggestionUploadTreeIdRoute
   '/api/auth/oidc/$provider/callback': typeof ApiAuthOidcProviderCallbackRoute
@@ -672,6 +680,7 @@ export interface FileRoutesById {
   '/api/recipe/$tree/$key': typeof ApiRecipeTreeKeyRoute
   '/api/research/$tree/$key': typeof ApiResearchTreeKeyRoute
   '/api/source-file/$tree/$key': typeof ApiSourceFileTreeKeyRoute
+  '/api/source-upload/$tree/$id': typeof ApiSourceUploadTreeIdRoute
   '/api/suggestion-file/$tree/$id': typeof ApiSuggestionFileTreeIdRoute
   '/api/suggestion-upload/$tree/$id': typeof ApiSuggestionUploadTreeIdRoute
   '/api/auth/oidc/$provider/callback': typeof ApiAuthOidcProviderCallbackRoute
@@ -749,6 +758,7 @@ export interface FileRouteTypes {
     | '/api/recipe/$tree/$key'
     | '/api/research/$tree/$key'
     | '/api/source-file/$tree/$key'
+    | '/api/source-upload/$tree/$id'
     | '/api/suggestion-file/$tree/$id'
     | '/api/suggestion-upload/$tree/$id'
     | '/api/auth/oidc/$provider/callback'
@@ -823,6 +833,7 @@ export interface FileRouteTypes {
     | '/api/recipe/$tree/$key'
     | '/api/research/$tree/$key'
     | '/api/source-file/$tree/$key'
+    | '/api/source-upload/$tree/$id'
     | '/api/suggestion-file/$tree/$id'
     | '/api/suggestion-upload/$tree/$id'
     | '/api/auth/oidc/$provider/callback'
@@ -898,6 +909,7 @@ export interface FileRouteTypes {
     | '/api/recipe/$tree/$key'
     | '/api/research/$tree/$key'
     | '/api/source-file/$tree/$key'
+    | '/api/source-upload/$tree/$id'
     | '/api/suggestion-file/$tree/$id'
     | '/api/suggestion-upload/$tree/$id'
     | '/api/auth/oidc/$provider/callback'
@@ -943,6 +955,7 @@ export interface RootRouteChildren {
   ApiRecipeTreeKeyRoute: typeof ApiRecipeTreeKeyRoute
   ApiResearchTreeKeyRoute: typeof ApiResearchTreeKeyRoute
   ApiSourceFileTreeKeyRoute: typeof ApiSourceFileTreeKeyRoute
+  ApiSourceUploadTreeIdRoute: typeof ApiSourceUploadTreeIdRoute
   ApiSuggestionFileTreeIdRoute: typeof ApiSuggestionFileTreeIdRoute
   ApiSuggestionUploadTreeIdRoute: typeof ApiSuggestionUploadTreeIdRoute
   ApiAuthOidcProviderCallbackRoute: typeof ApiAuthOidcProviderCallbackRoute
@@ -1440,6 +1453,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSourceFileTreeKeyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/source-upload/$tree/$id': {
+      id: '/api/source-upload/$tree/$id'
+      path: '/api/source-upload/$tree/$id'
+      fullPath: '/api/source-upload/$tree/$id'
+      preLoaderRoute: typeof ApiSourceUploadTreeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/suggestion-file/$tree/$id': {
       id: '/api/suggestion-file/$tree/$id'
       path: '/api/suggestion-file/$tree/$id'
@@ -1574,6 +1594,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiRecipeTreeKeyRoute: ApiRecipeTreeKeyRoute,
   ApiResearchTreeKeyRoute: ApiResearchTreeKeyRoute,
   ApiSourceFileTreeKeyRoute: ApiSourceFileTreeKeyRoute,
+  ApiSourceUploadTreeIdRoute: ApiSourceUploadTreeIdRoute,
   ApiSuggestionFileTreeIdRoute: ApiSuggestionFileTreeIdRoute,
   ApiSuggestionUploadTreeIdRoute: ApiSuggestionUploadTreeIdRoute,
   ApiAuthOidcProviderCallbackRoute: ApiAuthOidcProviderCallbackRoute,
