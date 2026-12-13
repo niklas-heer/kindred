@@ -17,7 +17,7 @@ const stamp = (now: Date) => now.toISOString().slice(0, 10);
 
 /** The GEDCOM file for a family, as text, with its name and what the format leaves out. */
 export async function gedcomExport(tree: string, now: Date = new Date()) {
-  const t = await readTree(db(tree));
+  const t = await readTree(db(tree), { includeGedcomDetails: true });
   const { text, losses } = writeGedcom(t, now);
   return { body: text, losses: [...losses, ...(await researchGedcomLosses(tree))], filename: `${tree}-${stamp(now)}.ged`, contentType: 'text/plain; charset=utf-8' };
 }
@@ -25,7 +25,7 @@ export async function gedcomExport(tree: string, now: Date = new Date()) {
 /** Only files attached to the exported sources. Never follow filenames or paths supplied by a GEDCOM. */
 export async function gedcomBundle(tree: string, now: Date = new Date()) {
   const d = db(tree);
-  const model = await readTree(d);
+  const model = await readTree(d, { includeGedcomDetails: true });
   const sources = new Set(model.sources?.map((s) => s.id));
   const rows = await d.all<{ source: string; key: string; name: string }>(
     'SELECT source, media_key AS key, name FROM source_file ORDER BY source, ord, media_key',
@@ -35,7 +35,7 @@ export async function gedcomBundle(tree: string, now: Date = new Date()) {
   for (const row of rows) {
     const key = row.key.slice('source/'.length);
     if (!sources.has(row.source) || !row.key.startsWith('source/') || !SOURCE_FILE_KEY.test(key)) {
-      throw new Error('Invalid attachment or sources changed during export');
+      throw new Error('invalid_source_attachment');
     }
     const ext = key.slice(key.lastIndexOf('.') + 1);
     const path = `sources/${scans.length + 1}.${ext}`;
@@ -49,7 +49,7 @@ export async function gedcomBundle(tree: string, now: Date = new Date()) {
     yield { path: `${tree}.ged`, data: text };
     for (const scan of scans) {
       const file = await media.get(tree, scan.key);
-      if (!file) throw new Error('A source attachment could not be read');
+      if (!file) throw new Error('missing_source_attachment');
       const data = file.body instanceof Uint8Array ? file.body : new Uint8Array(await new Response(file.body).arrayBuffer());
       yield { path: scan.path, data };
     }

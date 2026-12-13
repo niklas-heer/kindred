@@ -50,7 +50,7 @@ function zipWriter(now: Date) {
     local.setUint16(26, name.length, true);
     local.setUint16(28, 0, true);
     if (central.length / 2 >= 65_534 || name.length > 65_535 || offset + 30 + name.length + data.length >= 0xffffffff) {
-      throw new Error('Export exceeds the ZIP32 limit');
+      throw new Error('zip32_limit_exceeded');
     }
 
     const dir = new DataView(new ArrayBuffer(46));
@@ -73,7 +73,7 @@ function zipWriter(now: Date) {
   function finish() {
     const count = central.length / 2;
     const centralSize = central.reduce((n, b) => n + b.length, 0);
-    if (offset + centralSize + 22 >= 0xffffffff) throw new Error('Export exceeds the ZIP32 limit');
+    if (offset + centralSize + 22 >= 0xffffffff) throw new Error('zip32_limit_exceeded');
     const end = new DataView(new ArrayBuffer(22));
     end.setUint32(0, 0x06054b50, true);
     end.setUint16(8, count, true);
