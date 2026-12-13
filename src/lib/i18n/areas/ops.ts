@@ -108,6 +108,13 @@ export const en = {
   "ops.card_link": "See what's new",
   "ops.card_dismiss": "Dismiss",
 
+  "ops.r280.files_title": "Open a scan from its source.",
+  "ops.r280.files_text": "Editors can attach photos and PDFs directly to a source for family members to see.",
+  "ops.r280.gramps_title": "Keep more details from Gramps.",
+  "ops.r280.gramps_text": "When you import a GEDCOM file, Kindred now reads shared notes, nicknames and more life events.",
+  "ops.r280.zip_title": "Take your source files with you.",
+  "ops.r280.zip_text": "Download the GEDCOM ZIP to keep the tree and its source attachments together.",
+
   "ops.r270.votes_title": "Family votes.",
   "ops.r270.votes_text": "Ask the family a question with single or ranked choice, open or secret, with guests taking part where a vote allows them.",
   "ops.r270.arms_title": "Coat-of-arms proposals.",

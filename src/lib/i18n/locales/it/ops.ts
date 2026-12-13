@@ -189,6 +189,13 @@ export default {
   "ops.signins_password": "Accessi con password (30 giorni)",
   "ops.signins_oidc": "Accessi con single sign-on (30 giorni)",
   "ops.signins_email_code": "Accessi con codice per email (30 giorni)",
+  "ops.r280.files_title": "Apri una scansione dalla fonte.",
+  "ops.r280.files_text": "Gli editor possono allegare foto e PDF a una fonte per mostrarli alla famiglia.",
+  "ops.r280.gramps_title": "Conserva più dettagli da Gramps.",
+  "ops.r280.gramps_text": "Quando importi un file GEDCOM, Kindred ora legge le note condivise, i soprannomi e altri eventi della vita.",
+  "ops.r280.zip_title": "Porta con te gli allegati delle fonti.",
+  "ops.r280.zip_text": "Scarica lo ZIP GEDCOM per tenere insieme l’albero e gli allegati delle fonti.",
+
   "ops.r270.votes_title": "Votazioni di famiglia.",
   "ops.r270.votes_text": "Fai una domanda alla famiglia a scelta singola o ordinata, palese o segreta, anche con gli ospiti quando il voto lo consente.",
   "ops.r270.arms_title": "Proposte di stemmi.",

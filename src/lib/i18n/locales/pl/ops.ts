@@ -208,6 +208,13 @@ export default {
   "ops.signins_password": "Logowania hasłem (30 dni)",
   "ops.signins_oidc": "Logowania przez SSO (30 dni)",
   "ops.signins_email_code": "Logowania kodem z e-maila (30 dni)",
+  "ops.r280.files_title": "Otwórz skan bezpośrednio w źródle.",
+  "ops.r280.files_text": "Redaktorzy mogą dodawać do źródła zdjęcia i pliki PDF widoczne dla członków rodziny.",
+  "ops.r280.gramps_title": "Zachowaj więcej danych z Gramps.",
+  "ops.r280.gramps_text": "Podczas importu pliku GEDCOM Kindred odczytuje teraz wspólne notatki, pseudonimy i więcej wydarzeń z życia.",
+  "ops.r280.zip_title": "Zabierz ze sobą załączniki do źródeł.",
+  "ops.r280.zip_text": "Pobierz archiwum ZIP z plikiem GEDCOM, aby zachować drzewo razem z załącznikami do źródeł.",
+
   "ops.r270.votes_title": "Głosowania rodzinne.",
   "ops.r270.votes_text": "Zadaj rodzinie pytanie z wyborem pojedynczym lub rankingowym, jawne lub tajne, także z udziałem gości, jeśli głosowanie na to pozwala.",
   "ops.r270.arms_title": "Propozycje herbów.",

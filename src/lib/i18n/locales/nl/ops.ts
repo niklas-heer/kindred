@@ -193,6 +193,13 @@ export default {
   "ops.signins_password": "Logins met wachtwoord (30 dagen)",
   "ops.signins_oidc": "Logins met single sign-on (30 dagen)",
   "ops.signins_email_code": "Logins met een code per e-mail (30 dagen)",
+  "ops.r280.files_title": "Open een scan bij de bron.",
+  "ops.r280.files_text": "Bewerkers kunnen foto’s en pdf’s direct aan een bron toevoegen zodat familieleden ze kunnen bekijken.",
+  "ops.r280.gramps_title": "Behoud meer gegevens uit Gramps.",
+  "ops.r280.gramps_text": "Als je een GEDCOM-bestand importeert, leest Kindred nu gedeelde notities, bijnamen en meer levensgebeurtenissen.",
+  "ops.r280.zip_title": "Neem je bronbijlagen mee.",
+  "ops.r280.zip_text": "Download de GEDCOM-zip om je stamboom en bronbijlagen bij elkaar te houden.",
+
   "ops.r270.votes_title": "Familie-stemmingen.",
   "ops.r270.votes_text": "Stel de familie een vraag met enkele keuze of rangorde, open of geheim, met gasten erbij als een stemming dat toelaat.",
   "ops.r270.arms_title": "Wapenvoorstellen.",

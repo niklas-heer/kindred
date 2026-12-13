@@ -29,7 +29,14 @@ const h = (title: Key, text: Key, audience: Audience = 'everyone'): Highlight =>
 
 /** Newest first. A release with no highlights yet is skipped everywhere. */
 export const RELEASES: readonly Release[] = [
-  // Filled in by the release: 3 to 8 highlights.
+  {
+    version: '2.8.0', date: '2026-12-13',
+    highlights: [
+      h('ops.r280.files_title', 'ops.r280.files_text'),
+      h('ops.r280.gramps_title', 'ops.r280.gramps_text', 'stewards'),
+      h('ops.r280.zip_title', 'ops.r280.zip_text', 'stewards'),
+    ],
+  },
   {
     version: '2.7.0', date: '2026-12-09',
     highlights: [

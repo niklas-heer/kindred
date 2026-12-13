@@ -193,6 +193,13 @@ export default {
   "ops.signins_password": "Aanmeldings met wagwoord (30 dae)",
   "ops.signins_oidc": "Aanmeldings met enkelaanmelding (30 dae)",
   "ops.signins_email_code": "Aanmeldings met ’n kode per e-pos (30 dae)",
+  "ops.r280.files_title": "Maak ’n skandering by sy bron oop.",
+  "ops.r280.files_text": "Redigeerders kan foto’s en PDF’s direk aan ’n bron heg sodat familielede dit kan sien.",
+  "ops.r280.gramps_title": "Behou meer besonderhede uit Gramps.",
+  "ops.r280.gramps_text": "Wanneer jy ’n GEDCOM-lêer invoer, lees Kindred nou gedeelde notas, byname en meer lewensgebeure.",
+  "ops.r280.zip_title": "Neem jou bronlêers saam.",
+  "ops.r280.zip_text": "Laai die GEDCOM-ZIP af om die stamboom en bronaanhegsels bymekaar te hou.",
+
   "ops.r270.votes_title": "Familie-stemmings.",
   "ops.r270.votes_text": "Vra die familie ’n vraag met enkel- of rangkeuse, openlik of geheim, met gaste wat deelneem waar ’n stemming dit toelaat.",
   "ops.r270.arms_title": "Wapenvoorstelle.",

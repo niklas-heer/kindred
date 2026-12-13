@@ -189,6 +189,13 @@ export default {
   "ops.signins_password": "パスワードでのサインイン（30日間）",
   "ops.signins_oidc": "シングルサインオンでのサインイン（30日間）",
   "ops.signins_email_code": "メールのコードでのサインイン（30日間）",
+  "ops.r280.files_title": "資料からスキャン画像を開けます。",
+  "ops.r280.files_text": "編集者は資料に写真やPDFを直接添付して家族に見せることができます。",
+  "ops.r280.gramps_title": "Grampsの情報をより多く残せます。",
+  "ops.r280.gramps_text": "GEDCOMの読み込み時に共有メモや愛称、より多くの種類の出来事を取り込めます。",
+  "ops.r280.zip_title": "資料の添付ファイルも持ち出せます。",
+  "ops.r280.zip_text": "GEDCOMのZIPをダウンロードすると、家系図と資料の添付ファイルをまとめて保存できます。",
+
   "ops.r270.votes_title": "家族の投票。",
   "ops.r270.votes_text": "単一選択や順位選択、記名や無記名で家族に投票を呼びかけられます。設定すればゲストも参加できます。",
   "ops.r270.arms_title": "紋章の提案。",

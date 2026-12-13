@@ -189,6 +189,13 @@ export default {
   "ops.signins_password": "密码登录（30天）",
   "ops.signins_oidc": "单点登录（30天）",
   "ops.signins_email_code": "用邮件验证码登录（30天）",
+  "ops.r280.files_title": "从来源直接打开扫描件。",
+  "ops.r280.files_text": "编辑者可以直接在来源中添加照片和 PDF，供家庭成员查看。",
+  "ops.r280.gramps_title": "保留更多 Gramps 资料。",
+  "ops.r280.gramps_text": "导入 GEDCOM 时，Kindred 现在可以读取共享笔记、昵称和更多人生事件。",
+  "ops.r280.zip_title": "带上来源附件。",
+  "ops.r280.zip_text": "下载 GEDCOM 压缩包，将家谱和来源附件保存在一起。",
+
   "ops.r270.votes_title": "家族投票。",
   "ops.r270.votes_text": "向家族发起单选或排序投票，可选公开或匿名，允许时访客也能参与。",
   "ops.r270.arms_title": "纹章提案。",

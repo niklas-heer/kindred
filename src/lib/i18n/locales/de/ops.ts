@@ -193,6 +193,13 @@ export default {
   "ops.signins_password": "Anmeldungen mit Passwort (30 Tage)",
   "ops.signins_oidc": "Anmeldungen per Single Sign-on (30 Tage)",
   "ops.signins_email_code": "Anmeldungen mit Code per E-Mail (30 Tage)",
+  "ops.r280.files_title": "Öffne einen Scan direkt an der Quelle.",
+  "ops.r280.files_text": "Wer die Quelle bearbeiten darf, kann Fotos und PDFs für die Familie anhängen.",
+  "ops.r280.gramps_title": "Mehr Details aus Gramps bleiben erhalten.",
+  "ops.r280.gramps_text": "Beim GEDCOM-Import übernimmt Kindred jetzt gemeinsame Notizen, Spitznamen und weitere Lebensereignisse.",
+  "ops.r280.zip_title": "Nimm deine Quellenanhänge mit.",
+  "ops.r280.zip_text": "Lade die GEDCOM-ZIP-Datei herunter, um deinen Stammbaum und die Quellenanhänge zusammen zu speichern.",
+
   "ops.r270.votes_title": "Familienabstimmungen.",
   "ops.r270.votes_text": "Stelle der Familie eine Frage mit Einzel- oder Rangwahl, offen oder geheim, auch mit Gästen, wenn eine Abstimmung es erlaubt.",
   "ops.r270.arms_title": "Wappenvorschläge.",

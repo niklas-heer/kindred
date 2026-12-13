@@ -7,7 +7,11 @@ moving to before you upgrade ([docs/self-host.md](docs/self-host.md), "Upgrading
 
 ## [Unreleased]
 
-Changes on `main` since 2.7.1. They are not in a release yet.
+Changes on `main` since 2.8.0. They are not in a release yet.
+
+## [2.8.0] - 2026-12-13
+
+Source attachments and better GEDCOM 5.5.1 exchange with Gramps. Back up your family database and media before applying tree migration `0040`. See the [release notes](docs/releases/v2.8.0.md).
 
 ### Added
 - Editors and stewards can attach images and PDFs when creating or editing a source. Members can open the files. A failed transfer can be retried without creating a second source.
@@ -598,7 +602,8 @@ on Node 26 with SQLite or on Cloudflare Workers with D1 and R2.
 Read the [release notes](docs/releases/v2.0.0.md) for the full list and for moving from v1 (also
 [docs/migration-plan.md](docs/migration-plan.md)). Cloudflare Access installs must set `KINDRED_AUTH=cloudflare-access` before deploying.
 
-[Unreleased]: https://github.com/niklas-heer/kindred/compare/v2.7.1...HEAD
+[Unreleased]: https://github.com/niklas-heer/kindred/compare/v2.8.0...HEAD
+[2.8.0]: https://github.com/niklas-heer/kindred/compare/v2.7.1...v2.8.0
 [2.7.1]: https://github.com/niklas-heer/kindred/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/niklas-heer/kindred/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/niklas-heer/kindred/compare/v2.5.0...v2.6.0
