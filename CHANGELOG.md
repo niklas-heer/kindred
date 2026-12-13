@@ -9,6 +9,9 @@ moving to before you upgrade ([docs/self-host.md](docs/self-host.md), "Upgrading
 
 Changes on `main` since 2.7.1. They are not in a release yet.
 
+### Added
+- Editors and stewards can download a GEDCOM ZIP with the images and PDFs attached to sources. Extract the ZIP before importing the GEDCOM in another program.
+
 ## [2.7.1] - 2026-12-11
 
 A usability fix for the **Ask to join** dialog and disabled buttons across the app. No database or setting changes.

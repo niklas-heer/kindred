@@ -448,6 +448,7 @@ test('an export is refused to a guest', async () => {
   const { GET } = (Route.options as { server: { handlers: { GET: (c: { params: Record<string, string>; request: Request }) => Promise<Response> } } }).server.handlers;
   asGuest(guestOfTree);
   assert.equal((await GET({ params: { tree: TREE }, request: new Request('http://localhost/?format=gedcom') })).status, 401);
+  assert.equal((await GET({ params: { tree: TREE }, request: new Request('http://localhost/?format=gedcom-zip') })).status, 401);
 });
 
 test('a backup is refused to a guest and to nobody, and a steward’s holds no personal item', async () => {

@@ -48,6 +48,7 @@ export default {
   "exchange.page.subtitle": "Porta fuori la famiglia come GEDCOM o archivio Markdown, oppure importa un file GEDCOM.",
   "exchange.export.heading": "Esporta",
   "exchange.export.text": "I redattori e i custodi possono scaricare l’intera famiglia: nomi, date, luoghi, collegamenti e biografie di tutti. I recapiti e gli altri campi non sono nel file, ma il resto è privato per la tua famiglia, quindi tieni il file riservato quanto la famiglia.",
+  "exchange.export.bundle": "GEDCOM con gli allegati delle fonti (ZIP)",
   "exchange.export.gedcom": "Scarica GEDCOM 5.5.1",
   "exchange.export.markdown": "Scarica l’archivio Markdown (ZIP)",
   "exchange.export.losses": "Non nel file",

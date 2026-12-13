@@ -1,4 +1,4 @@
-// A ZIP archive with no compression ("stored" entries), for the Markdown export. Archives of notes are a few
+// A ZIP archive with no compression ("stored" entries), for the Markdown and GEDCOM exports. Archives of notes are a few
 // hundred kilobytes, so the lack of compression costs little, and no library is needed on Node or Workers.
 import type { ArchiveFile } from './markdown.ts';
 
@@ -28,13 +28,12 @@ function dosStamp(d: Date): { time: number; date: number } {
   };
 }
 
-/** A ZIP file holding `files`, each stored as is. Names are UTF-8 (general-purpose flag bit 11). */
-export function storeZip(files: ArchiveFile[], now: Date = new Date()): Uint8Array {
+/** Both exporters use stored entries with UTF-8 filenames. Only the directory needs to stay in memory. */
+function zipWriter(now: Date) {
   const { time, date } = dosStamp(now);
-  const parts: Uint8Array[] = [];
   const central: Uint8Array[] = [];
   let offset = 0;
-  for (const f of files) {
+  function entry(f: ArchiveFile) {
     const name = enc.encode(f.path);
     const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
     const crc = crc32(data);
@@ -50,7 +49,9 @@ export function storeZip(files: ArchiveFile[], now: Date = new Date()): Uint8Arr
     local.setUint32(22, data.length, true);
     local.setUint16(26, name.length, true);
     local.setUint16(28, 0, true);
-    parts.push(new Uint8Array(local.buffer), name, data);
+    if (central.length / 2 >= 65_534 || name.length > 65_535 || offset + 30 + name.length + data.length >= 0xffffffff) {
+      throw new Error('Export exceeds the ZIP32 limit');
+    }
 
     const dir = new DataView(new ArrayBuffer(46));
     dir.setUint32(0, 0x02014b50, true);
@@ -67,20 +68,49 @@ export function storeZip(files: ArchiveFile[], now: Date = new Date()): Uint8Arr
     dir.setUint32(42, offset, true);
     central.push(new Uint8Array(dir.buffer), name);
     offset += 30 + name.length + data.length;
+    return [new Uint8Array(local.buffer), name, data];
   }
-  const centralSize = central.reduce((n, b) => n + b.length, 0);
-  const end = new DataView(new ArrayBuffer(22));
-  end.setUint32(0, 0x06054b50, true);
-  end.setUint16(8, files.length, true);
-  end.setUint16(10, files.length, true);
-  end.setUint32(12, centralSize, true);
-  end.setUint32(16, offset, true);
+  function finish() {
+    const count = central.length / 2;
+    const centralSize = central.reduce((n, b) => n + b.length, 0);
+    if (offset + centralSize + 22 >= 0xffffffff) throw new Error('Export exceeds the ZIP32 limit');
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, count, true);
+    end.setUint16(10, count, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    return [...central, new Uint8Array(end.buffer)];
+  }
+  return { entry, finish };
+}
 
-  const out = new Uint8Array(offset + centralSize + 22);
+export function storeZip(files: ArchiveFile[], now: Date = new Date()): Uint8Array {
+  const writer = zipWriter(now);
+  const parts = files.flatMap(writer.entry).concat(writer.finish());
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let at = 0;
-  for (const p of [...parts, ...central, new Uint8Array(end.buffer)]) {
+  for (const p of parts) {
     out.set(p, at);
     at += p.length;
   }
   return out;
+}
+
+/** Read the next scan only when the download is ready. A missing file aborts the ZIP instead of silently omitting it. */
+export function streamZip(files: AsyncIterable<ArchiveFile>, now: Date): ReadableStream<Uint8Array> {
+  const writer = zipWriter(now);
+  const iterator = files[Symbol.asyncIterator]();
+  return new ReadableStream({
+    async pull(controller) {
+      const next = await iterator.next();
+      for (const part of next.done ? writer.finish() : writer.entry(next.value)) {
+        if (part.length) controller.enqueue(part);
+      }
+      if (next.done) controller.close();
+    },
+    async cancel() {
+      await iterator.return?.();
+    },
+  });
 }

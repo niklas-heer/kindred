@@ -89,7 +89,7 @@ any origin, age, faith and era, can be made to look like themselves. [docs/portr
   and the Needed page lists births that have none.
 - **History.** Every change to the records is kept with who made it and what it was before. A History page filters by person, kind
   and author, and an editor can put an earlier name, date, place or biography back. Private details leave no content in it.
-- **GEDCOM and a Markdown archive.** Export and import carry events and sources, and Kindred's own export comes back unchanged.
+- **GEDCOM and a Markdown archive.** Export people, events and sources. Choose the GEDCOM ZIP to take source attachments with you.
 - **Print.** An ancestor chart, a descendant chart or a family book: a cover with the family's arms, a section for each house, a page
   for every person with their life, memories and sources, and a register of names at the back. A4 or Letter. Your browser prints it
   or saves it as a PDF, and nothing is made on the server.

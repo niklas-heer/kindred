@@ -48,6 +48,7 @@ export default {
   "exchange.page.subtitle": "把家族导出为 GEDCOM 或 Markdown 归档，或导入一个 GEDCOM 文件。",
   "exchange.export.heading": "导出",
   "exchange.export.text": "编辑者和负责人可以下载整个家族：所有人的姓名、日期、地点、关联和传记。联系方式和其他字段不在文件里，但其余内容是你家族的私密信息，所以请像对待家族一样，保管好这个文件。",
+  "exchange.export.bundle": "包含来源附件的 GEDCOM（ZIP）",
   "exchange.export.gedcom": "下载 GEDCOM 5.5.1",
   "exchange.export.markdown": "下载 Markdown 归档（ZIP）",
   "exchange.export.losses": "不在文件里的内容",

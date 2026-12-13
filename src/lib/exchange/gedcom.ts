@@ -124,11 +124,13 @@ const dateLine = (out: string[], level: number, date: string | null) => {
   if (date) out.push(`${level} DATE ${toGedcomDate(date)}`);
 };
 
+export interface SourceAttachment { path: string; format: string; title: string }
+
 /**
  * A tree as GEDCOM 5.5.1 text (CRLF). `losses` lists what the format cannot carry, for the export's report.
  * People are written in id order and families in the order partnerships are; the output is deterministic.
  */
-export function writeGedcom(tree: ExTree, now: Date = new Date()): { text: string; losses: string[] } {
+export function writeGedcom(tree: ExTree, now: Date = new Date(), attachments?: ReadonlyMap<string, SourceAttachment[]>): { text: string; losses: string[] } {
   const out: string[] = [];
   const losses: string[] = [];
   const byId = new Map(tree.people.map((p) => [p.id, p]));
@@ -322,6 +324,10 @@ export function writeGedcom(tree: ExTree, now: Date = new Date()): { text: strin
     if (src.date) out.push(`1 _KINDRED_DATE ${src.date}`);
     if (src.note) emitText(out, 1, 'NOTE', src.note);
     if (src.document) out.push(`1 _KINDRED_DOC ${esc(src.document)}`);
+    for (const file of attachments?.get(src.id) ?? []) {
+      out.push('1 OBJE', `2 FILE ${file.path}`, `3 FORM ${file.format}`);
+      emitText(out, 2, 'TITL', file.title);
+    }
     if (src.media) out.push(`1 _KINDRED_MEDIA ${esc(src.media)}`);
   }
   out.push('0 TRLR');
@@ -336,7 +342,7 @@ export function writeGedcom(tree: ExTree, now: Date = new Date()): { text: strin
   lost(tree.extras.fields, 'contact detail or other field is not exported (they hold private data)', 'contact details and other fields are not exported (they hold private data)');
   lost(tree.extras.proposals ?? 0, 'coat-of-arms proposal is not exported', 'coat-of-arms proposals are not exported');
   lost(tree.extras.suggestions ?? 0, 'suggestion (waiting or decided) and its files are not exported', 'suggestions (waiting or decided) and their files are not exported');
-  lost(tree.extras.sourceFiles ?? 0, 'file of a source is not exported', 'files of sources are not exported');
+  if (!attachments) lost(tree.extras.sourceFiles ?? 0, 'file of a source is not exported', 'files of sources are not exported');
   lost(tree.extras.houses, 'house and its arms are not exported', 'houses and their arms are not exported');
   lost(tree.extras.places, 'place coordinate is not exported; place names are', 'place coordinates are not exported; place names are');
   lost(people.filter((p) => p.epithet).length, 'epithet is not exported', 'epithets are not exported');

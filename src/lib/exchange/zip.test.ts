@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { crc32, storeZip } from './zip.ts';
+import { crc32, storeZip, streamZip } from './zip.ts';
 
 const u32 = (b: Uint8Array, at: number) => new DataView(b.buffer, b.byteOffset).getUint32(at, true);
 const u16 = (b: Uint8Array, at: number) => new DataView(b.buffer, b.byteOffset).getUint16(at, true);
@@ -28,4 +28,14 @@ test('a stored ZIP has local entries, a central directory and an end record that
   const text = new TextDecoder().decode(zip.subarray(30 + nameLen, 30 + nameLen + size));
   assert.equal(text, files[0].data);
   assert.equal(u32(zip, 14), crc32(new TextEncoder().encode(files[0].data as string)));
+});
+
+test('streamed ZIP matches a stored ZIP and never finalises a partial export', async () => {
+  const files = [{ path: 'a.ged', data: '0 TRLR' }, { path: 'sources/1.png', data: new Uint8Array([0, 7, 255]) }];
+  const now = new Date();
+  async function* entries() { yield* files; }
+  const bytes = await new Response(streamZip(entries(), now)).arrayBuffer();
+  assert.deepEqual(new Uint8Array(bytes), storeZip(files, now));
+  async function* incomplete() { yield files[0]; throw new Error('missing scan'); }
+  await assert.rejects(new Response(streamZip(incomplete(), now)).arrayBuffer(), /missing scan/);
 });

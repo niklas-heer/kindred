@@ -79,6 +79,9 @@ function ExportSection({ tree }: { tree: string }) {
         <a className="exchange-link" href={`/api/export/${tree}?format=gedcom`} download>
           {t('exchange.export.gedcom')}
         </a>
+        <a className="exchange-link" href={`/api/export/${tree}?format=gedcom-zip`} download>
+          {t('exchange.export.bundle')}
+        </a>
         <a className="exchange-link" href={`/api/export/${tree}?format=markdown`} download>
           {t('exchange.export.markdown')}
         </a>

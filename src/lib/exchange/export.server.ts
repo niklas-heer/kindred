@@ -4,10 +4,11 @@
 import { db, media } from '../db.server.ts';
 import type { ArchiveFile } from './markdown.ts';
 import { markdownArchive, noteNames, portraitPath } from './markdown.ts';
-import { writeGedcom } from './gedcom.ts';
+import { SOURCE_FILE_KEY } from '../suggestions/types.ts';
+import { writeGedcom, type SourceAttachment } from './gedcom.ts';
 import { voterKey } from '../votes/voter-key.server.ts';
 import { readTree, type ExTree } from './model.ts';
-import { storeZip } from './zip.ts';
+import { storeZip, streamZip } from './zip.ts';
 import { researchArchive, researchGedcomLosses } from './research-archive.ts';
 
 export type ExportFormat = 'gedcom' | 'markdown';
@@ -19,6 +20,41 @@ export async function gedcomExport(tree: string, now: Date = new Date()) {
   const t = await readTree(db(tree));
   const { text, losses } = writeGedcom(t, now);
   return { body: text, losses: [...losses, ...(await researchGedcomLosses(tree))], filename: `${tree}-${stamp(now)}.ged`, contentType: 'text/plain; charset=utf-8' };
+}
+
+/** Only files attached to the exported sources. Never follow filenames or paths supplied by a GEDCOM. */
+export async function gedcomBundle(tree: string, now: Date = new Date()) {
+  const d = db(tree);
+  const model = await readTree(d);
+  const sources = new Set(model.sources?.map((s) => s.id));
+  const rows = await d.all<{ source: string; key: string; name: string }>(
+    'SELECT source, media_key AS key, name FROM source_file ORDER BY source, ord, media_key',
+  );
+  const links = new Map<string, SourceAttachment[]>();
+  const scans: { key: string; path: string }[] = [];
+  for (const row of rows) {
+    const key = row.key.slice('source/'.length);
+    if (!sources.has(row.source) || !row.key.startsWith('source/') || !SOURCE_FILE_KEY.test(key)) {
+      throw new Error('Invalid attachment or sources changed during export');
+    }
+    const ext = key.slice(key.lastIndexOf('.') + 1);
+    const path = `sources/${scans.length + 1}.${ext}`;
+    const list = links.get(row.source) ?? [];
+    list.push({ path, format: ext === 'jpg' ? 'jpeg' : ext, title: row.name });
+    links.set(row.source, list);
+    scans.push({ key: row.key, path });
+  }
+  const { text } = writeGedcom(model, now, links);
+  async function* entries(): AsyncGenerator<ArchiveFile> {
+    yield { path: `${tree}.ged`, data: text };
+    for (const scan of scans) {
+      const file = await media.get(tree, scan.key);
+      if (!file) throw new Error('A source attachment could not be read');
+      const data = file.body instanceof Uint8Array ? file.body : new Uint8Array(await new Response(file.body).arrayBuffer());
+      yield { path: scan.path, data };
+    }
+  }
+  return { body: streamZip(entries(), now), filename: `${tree}-gedcom-${stamp(now)}.zip`, contentType: 'application/zip' };
 }
 
 /** Each portrait the family has, read from media storage, at the path its Markdown note refers to. */

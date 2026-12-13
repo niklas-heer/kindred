@@ -21,10 +21,19 @@ On the family's **Import and export** page (`/<family>/settings/import`), or wit
 
 ```
 GET /api/export/<family>?format=gedcom      → <family>-<date>.ged
+GET /api/export/<family>?format=gedcom-zip  → <family>-gedcom-<date>.zip
 GET /api/export/<family>?format=markdown    → <family>-markdown-<date>.zip
 ```
 
-Both are sent with `Cache-Control: no-store`, and the file is built in full before the response starts.
+Choose **GEDCOM with source attachments (ZIP)** when moving scans and photographs to another program.
+Extract the ZIP first. Keep the `sources/` folder next to the `.ged` file when you open it. Each source lists its
+attachments as `OBJE` entries with relative `FILE` paths. The original filenames appear as titles. Which attachments
+you see depends on how the receiving program handles these links.
+
+The ZIP includes files attached directly to sources and those from approved suggestions. It omits separate research
+documents, gallery photos and portraits. Kindred itself imports the GEDCOM text only. Keep the extracted files.
+The server sends one attachment at a time and stops the download if it cannot read a file. The ZIP must fit
+within the classic ZIP limits (under 4 GiB and at most 65,533 attachments). All downloads use `Cache-Control: no-store`.
 
 From a family database on your own machine (read-only, so nothing is written to it):
 
@@ -105,7 +114,7 @@ that is not counted.
 - the family's votes and their results;
 - contact details and other person fields, private or not;
 - houses and their arms, and coat-of-arms proposals ([arms-proposals.md](arms-proposals.md));
-- suggestions from the family, waiting or decided, and their files ([suggestions.md](suggestions.md)), and the files of sources;
+- suggestions from the family, waiting or decided, and their files ([suggestions.md](suggestions.md)), and source attachments unless you choose the GEDCOM ZIP;
 - place coordinates (place names are kept);
 - epithets;
 - the pictures themselves (portraits are referenced by key only);
