@@ -66,6 +66,7 @@ export const COPIED_TABLES: readonly string[] = [
   'suggestion',
   'suggestion_file',
   'source_file',
+  'gedcom_detail', // Imported GEDCOM details follow their people, sources and partnerships.
 ];
 
 /**

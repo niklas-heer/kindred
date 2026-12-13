@@ -6,6 +6,7 @@ import { storeFurther } from '../further-given.ts';
 import { db, newId, once, sameBorn, type Db, type HistoryEntry, type OpKey } from '../db.server.ts';
 import { gazetteer, locatePlaces, type Located } from '../gazetteer.server.ts';
 import { guard, q, type Query } from '../store/index.ts';
+import { collectDetails } from './gedcom-detail.ts';
 import { readGedcom } from './gedcom.ts';
 import { planImport, type Conflict, type ConflictCode, type ImportPlan } from './plan.ts';
 import type { Vars } from '../i18n/types.ts';
@@ -229,6 +230,10 @@ export function applyImport(tree: string, text: string, op: OpKey | undefined, a
       const cols = t.fact === 'event' ? [null, null, t.event, null] : t.fact === 'partnership' ? [null, null, null, t.partnership] : t.fact === 'parent' ? [t.child, t.parent, null, null] : [t.person, null, null, null];
       writes.push(q('INSERT INTO citation (id, source, fact, person, parent, event, partnership, page, quality, transcription, created_by_name, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         c.id, c.source, t.fact, ...cols, c.page, c.quality, c.transcription, 'GEDCOM', at, at));
+    }
+    for (const row of collectDetails(text, plan)) {
+      writes.push(q('INSERT INTO gedcom_detail (batch, ref, person, source, partner, payload) VALUES (?, ?, ?, ?, ?, ?)',
+        row.batch, row.ref, row.person, row.source, row.partner, row.payload));
     }
     // The pins: only for places the gazetteer places with certainty, and only where the family has no pin yet.
     const places = await placePlan(d, plan);

@@ -12,6 +12,10 @@ Changes on `main` since 2.7.1. They are not in a release yet.
 ### Added
 - Editors and stewards can attach images and PDFs when creating or editing a source. Members can open the files. A failed transfer can be retried without creating a second source.
 - Editors and stewards can download a GEDCOM ZIP with the images and PDFs attached to sources. Extract the ZIP before importing the GEDCOM in another program.
+- GEDCOM downloads preserve more details from new imports, including family events, descriptions of uncertain births, ages, employers, schools, causes of death, place coordinates, linked repositories and multimedia references.
+
+### Fixed
+- GEDCOM imports read the text of shared notes, nested nicknames, more personal events and attributes, and additional citations. An old birth date alone no longer creates a death record. A dated occupation no longer creates a second occupation on export.
 
 ## [2.7.1] - 2026-12-11
 

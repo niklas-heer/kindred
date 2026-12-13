@@ -71,6 +71,8 @@ export interface Cycle {
 }
 
 export interface ImportPlan {
+  /** GEDCOM pointers resolved by the same matches that the database write uses. */
+  refs: { people: Map<string, string>; sources: Map<string, string>; unions: Map<string, string>; events: Map<number, string> };
   /** New people, with the ids they will have in the tree. */
   add: ExPerson[];
   /** People in the file who are already in the tree, and how they were found. */
@@ -421,16 +423,27 @@ export function planImport(incoming: Incoming, existing: ExTree, makeId: (given:
   const eventOfKey = new Map<string, string>();
   const events: ExEvent[] = [];
   let duplicateEvents = 0;
-  const eventSig = (e: Pick<ExEvent, 'person' | 'type' | 'date' | 'place' | 'label'>) => [e.person, e.type, e.date ?? '', fold(e.place ?? ''), fold(e.label ?? '')].join('|');
-  const treeEventBySig = new Map(treeEvents.map((e) => [eventSig(e), e.id]));
+  const eventSig = (e: Pick<ExEvent, 'person' | 'type' | 'date' | 'endDate' | 'place' | 'label' | 'note'>) =>
+    [e.person, e.type, e.date ?? '', e.endDate ?? '', fold(e.place ?? ''), fold(e.label ?? ''), fold(e.note)].join('|');
+  const treeEventById = new Map(treeEvents.map((e) => [e.id, e]));
+  const treeEventsBySig = new Map<string, ExEvent[]>();
+  for (const e of treeEvents) {
+    const s = eventSig(e);
+    treeEventsBySig.set(s, [...(treeEventsBySig.get(s) ?? []), e]);
+  }
+  const usedEvents = new Set<string>();
   const ordOf = new Map<string, number>();
   for (const e of treeEvents) ordOf.set(e.person, Math.max(ordOf.get(e.person) ?? -1, e.ord));
   for (const e of incoming.events ?? []) {
     const person = keyToId.get(e.person);
     if (!person) continue;
-    const had = treeEventBySig.get(eventSig({ ...e, person }));
-    if (had) {
-      eventOfKey.set(e.key, had);
+    const byPref = e.preferredId ? treeEventById.get(e.preferredId) : undefined;
+    const hit = byPref && byPref.person === person && !usedEvents.has(byPref.id)
+      ? byPref
+      : (treeEventsBySig.get(eventSig({ ...e, person })) ?? []).find((x) => !usedEvents.has(x.id));
+    if (hit) {
+      usedEvents.add(hit.id);
+      eventOfKey.set(e.key, hit.id);
       duplicateEvents++;
       continue;
     }
@@ -444,9 +457,12 @@ export function planImport(incoming: Incoming, existing: ExTree, makeId: (given:
 
   // Citations: only of facts the family will have, and not twice.
   const linked = new Set(existingLinks);
-  const citationIds = new Set((existing.citations ?? []).map((c) => c.id));
-  const citeSig = (source: string, f: Fact, page: string | null) => `${source}|${factKey(f)}|${fold(page ?? '')}`;
-  const citedAlready = new Set((existing.citations ?? []).map((c) => citeSig(c.source, c.target, c.page)));
+  const existingCitations = existing.citations ?? [];
+  const citationIds = new Set(existingCitations.map((c) => c.id));
+  const citationById = new Map(existingCitations.map((c) => [c.id, c]));
+  const citeSig = (source: string, f: Fact, page: string | null, transcription: string) =>
+    `${source}|${factKey(f)}|${fold(page ?? '')}|${fold(transcription)}`;
+  const citedAlready = new Set(existingCitations.map((c) => citeSig(c.source, c.target, c.page, c.transcription)));
   const citations: ExCitation[] = [];
   let duplicateCitations = 0;
   for (const c of incoming.citations ?? []) {
@@ -463,8 +479,9 @@ export function planImport(incoming: Incoming, existing: ExTree, makeId: (given:
       target = person ? { fact: t.fact, person } : null;
     }
     if (!source || !target) continue;
-    const sig = citeSig(source, target, c.page);
-    if (citedAlready.has(sig)) {
+    const byPref = c.preferredId ? citationById.get(c.preferredId) : undefined;
+    const sig = citeSig(source, target, c.page, c.transcription);
+    if ((byPref && byPref.source === source && factKey(byPref.target) === factKey(target)) || citedAlready.has(sig)) {
       duplicateCitations++;
       continue;
     }
@@ -474,7 +491,13 @@ export function planImport(incoming: Incoming, existing: ExTree, makeId: (given:
     citations.push({ id, source, target, page: c.page, quality: c.quality, transcription: c.transcription });
   }
 
+  const eventLines = new Map<number, string>();
+  for (const e of incoming.events ?? []) {
+    const id = eventOfKey.get(e.key);
+    if (e.line !== undefined && id) eventLines.set(e.line, id);
+  }
   return {
+    refs: { people: keyToId, sources: sourceOfKey, unions: unionOfKey, events: eventLines },
     add, matched, ambiguous, conflicts, cycles, bornRead, parents, duplicateParents, unions, duplicateUnions, unlinked, issues,
     sources, duplicateSources, events, duplicateEvents, citations, duplicateCitations,
   };

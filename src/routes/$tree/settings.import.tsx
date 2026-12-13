@@ -186,6 +186,7 @@ function ImportSection({ tree, people }: { tree: string; people: number }) {
     <section className="exchange-section" aria-labelledby="import-heading">
       <h2 id="import-heading">{t('exchange.import.heading')}</h2>
       <p className="exchange-text">{t('exchange.import.text')}</p>
+      <p className="exchange-text">{t('exchange.import.mediaPaths')}</p>
       <div className="exchange-actions">
         <input
           type="file"

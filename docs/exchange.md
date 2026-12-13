@@ -53,24 +53,41 @@ carried in `_KINDRED_*` tags, which other programs skip, so a file made here com
 | --- | --- | --- |
 | The person's id | `INDI` `_KINDRED_ID` | Used to match people on import. |
 | Living | `_KINDRED_LIVING Y` | A person who is not living has `DEAT` instead. On import, see "Who is living" below. |
-| Given name, surname | `NAME` with `GIVN`, `SURN` | The birth name. |
+| Given name, surname | `NAME` with `GIVN`, `SURN` | The birth name. On import, `SPFX` is combined with `SURN` and `NPFX` fills an empty title. |
 | Current name | a second `NAME` with `TYPE married` | Only when it differs from the birth name. |
 | Sex | `SEX M`, `F`, `X` | `U` (unknown) is read as no sex. |
-| Title, nickname, occupation | `TITL`, `NICK`, `OCCU` | |
-| Birth | `BIRT` with `DATE`, `PLAC` | |
-| Death | `DEAT` with `DATE`, `PLAC`; `DEAT Y` when only death is known | `DEAT N` means "not dead" and does not make a person dead. |
-| Biography | `NOTE` | Long text is split across `CONC` and `CONT` lines, under 255 characters each. It comes back character for character, spaces and blank lines included. |
+| Title, nickname, occupation | `TITL`, `2 NICK` under `NAME`, `OCCU` | On import, both `2 NICK` under `NAME` and legacy `1 NICK` are read. A single plain undated `OCCU` or `TITL` stays on the person; dated, placed, annotated, cited or repeated entries become life events so nothing is duplicated or lost. |
+| Birth | `BIRT` with `DATE`, `PLAC` | Additional `BIRT` records become custom life events. |
+| Death | `DEAT` with `DATE`, `PLAC`; `DEAT Y` when only death is known | `DEAT N` means "not dead" and does not make a person dead. Additional `DEAT` records become custom life events. |
+| Biography | `NOTE` | Long text is split across `CONC` and `CONT` lines, under 255 characters each. It comes back character for character, spaces and blank lines included. Shared `0 @N@ NOTE` records are resolved with a safety cap on total expanded text; missing note pointers and restricted notes (`RESN confidential`/`privacy` or `_PRIV`) are omitted and reported. Non-restricted notes on `NAME`, `BIRT` and `DEAT` are appended to the biography. |
 | Portrait | `OBJE` with `FILE` (the media key) and `FORM` | The reference only. The picture is not in the file. |
-| Parent link | `FAMC` on the child, with `PEDI` (`birth`, `adopted`, `foster`) and `_KINDRED_KIND` (`biological`, `adoptive`, `foster`, `step`), and `_KINDRED_CONFIDENCE` | |
-| Partnership | `FAM` with `HUSB`, `WIFE`, `_KINDRED_ID` and `_KINDRED_KIND` | `_KINDRED_KIND` is `marriage`, `partnership`, `betrothal`, `other`, or `parents` for a family with no partnership. |
-| Marriage | `MARR` with `DATE`, `PLAC` | |
+| Parent link | `FAMC` on the child, with `PEDI` (`birth`, `adopted`, `foster`) and `_KINDRED_KIND` (`biological`, `adoptive`, `foster`, `step`), and `_KINDRED_CONFIDENCE` | On import, Gramps `_FREL`/`_MREL` parent roles and `FAMC` links without a matching `CHIL` are read too; unknown `FAMC`/`FAMS` pointers are reported. |
+| Partnership | `FAM` with `HUSB`, `WIFE`, `_KINDRED_ID` and `_KINDRED_KIND` | `_KINDRED_KIND` is `marriage`, `partnership`, `betrothal`, `other`, or `parents` for a family with no partnership. Same-sex couples with two `HUSB` or two `WIFE` lines are supported. |
+| Marriage | `MARR` with `DATE`, `PLAC` | `ENGA` without `MARR` is read as a betrothal partnership; `ANUL` sets the end reason to `annulment`. |
 | Start of a non-marriage partnership | `_KINDRED_BEGAN` with `DATE`, `PLAC` | |
-| Divorce | `DIV` with `DATE` | The end reason is `divorce`. |
+| Divorce | `DIV` with `DATE` (or `DIV Y` when undated) | The end reason is `divorce`. |
 | Other ending (for example, a death) | `_KINDRED_END <reason>` with `DATE` | |
 | Children | `CHIL` on the family | A child belongs to one family for each kind of parent link, so a birth parent and a step parent are two families. |
-| Life event | its standard tag: `BAPM`, `CHR`, `CONF`, `BARM` (`BASM` is read too), `EDUC`, `GRAD`, `OCCU`, `RESI`, `EMIG`, `IMMI`, `NATU`, `RETI`, `BURI`, `CREM`, `CENS`; `EVEN` with `TYPE` for military service, an engagement, an award and a custom event (its label is the `TYPE`) | The line's value is the event's details; `DATE`, `PLAC`, `NOTE`, `_KINDRED_ID`, and `_KINDRED_TYPE` on an `EVEN`. An event with an end is `DATE FROM … TO …`. An `OCCU` that is an event carries `_KINDRED_EVENT Y`; from another program, an `OCCU` with a date or place is read as an event too, and the first `OCCU` is still the person's occupation. `_MILT` is read as military service. |
-| Source | a `SOUR` record with `TITL`, `AUTH`, `PUBL`, `REFN` (call number or URL), `NOTE`, `_KINDRED_ID`, and `_KINDRED_DATE`, `_KINDRED_DOC`, `_KINDRED_MEDIA` (its date, research document and gallery picture) | A link to research or the gallery is kept on import only when the family has that document or picture. A `SOUR` with only text (no record) is read as a source of its own. |
-| Citation | `SOUR @S…@` under the fact: `BIRT`, `DEAT`, the birth `NAME`, the event, `MARR` or `_KINDRED_BEGAN`, or `FAMC` for a parent link (with `_KINDRED_PARENT` naming the parent) | `PAGE`, `QUAY` (3 original, 2 derivative, 1 unsure; 0 is read as unsure), `DATA`/`TEXT` for the transcription, `_KINDRED_ID`. A `FAMC` citation from another program is read as one for each parent of that family. A citation of the death of someone marked living is not written, and the report says so. |
+| Life event | its standard tag: `BAPM`, `CHR` (`CHRA` is read too), `CONF`, `BARM` (`BASM` is read too), `EDUC`, `GRAD`, `OCCU`, `RESI`, `EMIG`, `IMMI`, `NATU`, `RETI`, `BURI`, `CREM`, `CENS`; `EVEN` with `TYPE` for military service, an engagement, an award and a custom event (its label is the `TYPE`) | The line's value is the event's details; `DATE`, `PLAC`, `NOTE`, `_KINDRED_ID`, and `_KINDRED_TYPE` on an `EVEN`. An event with an end is `DATE FROM … TO …`. An `OCCU` that is an event carries `_KINDRED_EVENT Y`; from another program, an `OCCU` is either the person's plain occupation or an occupation event, never both. `_MILT` is read as military service. Standard events and attributes (`ADOP`, `BLES`, `FCOM`, `ORDN`, `PROB`, `WILL`, `FACT`, `RELI`, `NATI`, `DSCR`, `CAST`, `PROP`, `NCHI`, `NMR`) are read as custom life events retaining values, types, dates, places, notes and citations. |
+| Source | a `SOUR` record with `TITL`, `AUTH`, `PUBL`, `REFN` (call number or URL), `NOTE`, `_KINDRED_ID`, and `_KINDRED_DATE`, `_KINDRED_DOC`, `_KINDRED_MEDIA` (its date, research document and gallery picture) | A link to research or the gallery is kept on import only when the family has that document or picture. Shared `NOTE` pointers on sources are resolved, and `REPO`/`CALN` fills an empty reference. A `SOUR` with only text (no record) is read as a source of its own. |
+| Citation | `SOUR @S…@` under the fact: `BIRT`, `DEAT`, the birth `NAME`, the event, `MARR` or `_KINDRED_BEGAN`, or `FAMC` for a parent link (with `_KINDRED_PARENT` naming the parent) | `PAGE`, `QUAY` (3 original, 2 derivative, 1 unsure; 0 is read as unsure), `DATA`/`TEXT` (and on import `DATA`/`DATE` and citation `NOTE`s) for the transcription, `_KINDRED_ID`. Citations directly on `INDI` attach to the person's name record; citations on `FAM`, `ENGA`, `DIV` and `ANUL` attach to the partnership. A `FAMC` citation from another program is read as one for each parent of that family. A citation of the death of someone marked living is not written, and the report says so. |
+
+### Details kept for the next export
+
+When a steward imports new records, Kindred keeps some GEDCOM details that have no field in the editor.
+They travel with the family database and appear again in both GEDCOM downloads. The Markdown archive omits them.
+
+- Shared notes can remain linked to the same note record. When someone changes the text in Kindred, the export uses the edited text.
+- An extra name, a birth described only by its type, a family event such as an engagement or a move, and notes on a marriage can survive the move. A family event stays with its family.
+- Event details include the institution or employer (`AGNC`), age (`AGE`), cause of death (`CAUS`), type (`TYPE`) and coordinates (`PLAC/MAP`). Coordinates stay with the original place. They do not position a pin on the Atlas.
+- Linked repositories can include addresses and websites. Linked multimedia records can include paths, titles, formats and citations. Kindred never opens these paths. Keep the original media folder. The ZIP only supplies the files attached to sources in Kindred.
+
+Check the export before sharing it. Paths, notes and addresses may identify people. Keep the original GEDCOM,
+especially if the preview reports conflicts, missing records or skipped tags. To check a migration, import into
+a new, empty family. Importing again leaves existing personal details alone. An upgrade cannot recover data
+that an earlier import discarded.
+
+### Reading a GEDCOM file
 
 **Dates.** Kindred's partial dates map to GEDCOM's: `1953`, `AUG 1953`, `8 AUG 1953`, and `ABT …` for an approximate
 date (Kindred's `~`). On import, `CAL` and `EST` are read as about. `BEF` and `AFT`, `BET … AND …` and `FROM … TO …` have
@@ -81,11 +98,9 @@ they belong to the other calendar, and the report quotes the original date; a pe
 `@#DGREGORIAN@` is read as the date it marks. A date Kindred cannot store (`31 FEB 1900`, a Hebrew or French Republican
 date, or free text such as "the winter of the bad harvest") is dropped and the report says why.
 
-**Who is living.** A Kindred file says it for everyone. A file from another program often has no death record for an
-old ancestor, so a person with neither a death record nor `_KINDRED_LIVING` is imported as living only when that is
-possible: someone who would be over 110 today, by their own birth date or by the dates of their children, grandchildren
-or partnerships (a parent or partner is taken to be at least 12), is imported as died, date unknown (not living, with no
-death date), and the report counts them. A death record, `DEAT N` and `_KINDRED_LIVING` are always taken as they are.
+**Who is living.** A Kindred file says it explicitly for everyone. In a file from another program, only an explicit death record (`DEAT`, other than `DEAT N`) or `_KINDRED_LIVING N` marks a person as not living. Kindred does not infer death from age alone: people with no death record stay living so living-person protections remain in place and no fabricated `DEAT Y` is written on export.
+
+**Privacy on import.** Notes marked restricted (`RESN confidential`, `RESN privacy`, or `_PRIV`) are never imported and are counted in the preview. Personal contact details and national identifiers (`ADDR`, `PHON`, `EMAIL`, `FAX`, `WWW`, `SSN`, `IDNO` on people or their events) are never copied into biographies or event notes and are listed as skipped. Shared `NOTE` pointer expansion is bounded to prevent oversized writes, and broken note or family pointers are reported rather than stored as raw `@...@` text.
 
 **Text.** An `@` in text is written as `@@`, and a line break as `CONT`, in every value: a line break in a place or a
 title cannot break the file. A line too long for one GEDCOM line goes on in `CONC` lines, and, as GEDCOM 5.5.1 asks, it
@@ -115,9 +130,9 @@ that is not counted.
 - contact details and other person fields, private or not;
 - houses and their arms, and coat-of-arms proposals ([arms-proposals.md](arms-proposals.md));
 - suggestions from the family, waiting or decided, and their files ([suggestions.md](suggestions.md)), and source attachments unless you choose the GEDCOM ZIP;
-- place coordinates (place names are kept);
+- coordinates from Atlas pins (imported GEDCOM coordinates are handled separately);
 - epithets;
-- the pictures themselves (portraits are referenced by key only);
+- gallery photos and portraits (portraits are referenced by key only);
 - a child with three or more parents of one kind (a GEDCOM family holds two, so the first two are written).
 
 ## The Markdown archive (v1)

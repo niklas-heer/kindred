@@ -83,6 +83,7 @@ published (listed in `family_store`, and then served), so nothing serves a famil
 | `0037_votes.sql` | Family votes: `vote`, `vote_option`, `vote_voter`, `ballot` and `vote_reminded`. `reaction` and `comment` are made again with their rows so that `target_kind` also allows `vote`; the three triggers come back with a fourth, `vote_responses_go`. |
 | `0038_arms_proposals.sql` | Arms proposals: `arms_proposal`, and `vote_option.proposal` and `arms` and `vote.settled_at` for the votes that settle them. |
 | `0039_suggestions.sql` | Suggestions from the family: `suggestion`, `suggestion_file`, `source_file`, and `history.suggestion`. |
+| `0040_gedcom_detail.sql` | Imported details for later GEDCOM exports, linked to their owners. |
 
 ### Tables
 
@@ -687,3 +688,13 @@ These rules keep the data consistent without interactive transactions, which D1 
 `src/lib/seed-format.ts` defines the JSON a family can be seeded from (`scripts/seed.ts`), and `scripts/import-kindred.ts`
 produces that JSON from a v1 Markdown archive. GEDCOM and the Markdown archive are the formats for moving a family in and
 out; [exchange.md](exchange.md) describes them, and what each one keeps.
+
+### GEDCOM details
+
+Tree migration 0040 adds `gedcom_detail`. Each import gets a random `batch` so two files can use the same
+GEDCOM pointer (`ref`). The payload holds selected GEDCOM structures that the editor has no field for.
+The import links these to new people, sources and partnerships. Deleting the owner removes its row, and
+the `gedcom_prune` trigger discards shared notes, media records and repositories that no remaining owner
+references. An export resolves pointers against the current tree. Only the GEDCOM downloads and command
+line exporter read these details. Backups and database transfers carry the table. The Markdown archive
+omits it. See [GEDCOM exchange](exchange.md).

@@ -45,11 +45,17 @@ const messy = [
   '0 @I5@ INDI',
   '1 NAME Old /M\uFFFDller/', // a character that could not be read
   '1 BIRT',
-  '2 DATE 1700', // no death record, but far too old to be living
+  '2 DATE 1700',
+  '1 NOTE @N_MISSING@', // a note pointer not in the file
+  '1 NOTE @N_PRIV@', // a restricted shared note
+  '1 FAMC @F_MISSING@', // a family pointer not in the file
   '0 @I6@ INDI',
   '1 NAME Young /Parent/',
   '1 BIRT',
   '2 DATE 2000',
+  '0 @N_PRIV@ NOTE Secret',
+  '1 RESN confidential',
+  '0 @N_ORPHAN@ NOTE Unattached note',
   '0 @F1@ FAM',
   '1 HUSB @I1@',
   '1 WIFE @I9@', // not in the file
@@ -82,13 +88,16 @@ test('every line the preview shows for a messy file has its text in German and A
     'exchange.issue.charset',
     'exchange.issue.no_given_name',
     'exchange.issue.unknown_ref',
+    'exchange.issue.unknown_family_ref',
     'exchange.issue.union_spouses',
     'exchange.issue.duplicate_id',
     'exchange.issue.ambiguous',
     'exchange.issue.cycles',
     'exchange.issue.date_birth',
     'exchange.issue.unreadable',
-    'exchange.issue.presumed_dead',
+    'exchange.issue.note_missing',
+    'exchange.issue.restricted_note',
+    'exchange.issue.unattached_notes',
     'exchange.issue.parents_refused',
     'exchange.conflict.field.born_place',
     'exchange.conflict.field.parent',
@@ -96,11 +105,15 @@ test('every line the preview shows for a messy file has its text in German and A
   for (const code of expected) assert.ok(codes.has(code as Key), `the messy file produces ${code}`);
 
   for (const { code, vars } of lines) {
-    for (const locale of ['de', 'af'] as const) {
+    for (const locale of COMPLETE_LOCALES.filter((l) => l !== 'en')) {
       assert.ok(!missingKeys(locale).includes(code), `${locale} has ${code}`);
       const text = translate(locale, code, vars);
       assert.doesNotMatch(text, /\{\w+\}/, `${locale} ${code} has every value filled in: ${text}`);
     }
+  }
+  for (const locale of COMPLETE_LOCALES.filter((l) => l !== 'en')) {
+    const limitText = translate(locale, 'exchange.issue.note_limit', { count: 2 });
+    assert.doesNotMatch(limitText, /\{\w+\}/, `${locale} note_limit has every value filled in`);
   }
 });
 

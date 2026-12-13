@@ -36,6 +36,23 @@ async function failure(work: () => Promise<unknown>): Promise<unknown> {
 }
 
 export const contractCases: Record<string, () => Promise<void>> = {
+  'a shared GEDCOM record stays until its last owner is deleted': async () => {
+    const batch = uid('batch');
+    const a = uid('p');
+    const b = uid('p');
+    const detail = (ref: string, person: string | null, value: string) =>
+      q('INSERT INTO gedcom_detail (batch, ref, person, payload) VALUES (?, ?, ?, ?)', batch, ref, person, JSON.stringify({ value }));
+    await tree().batch([
+      addPerson(a), addPerson(b), detail('@A@', a, '@M@'), detail('@B@', b, '@M@'),
+      detail('@M@', null, '@N@'), detail('@N@', null, 'Shared note'),
+    ]);
+    const count = () => tree().get('SELECT count(*) AS n FROM gedcom_detail WHERE batch = ?', batch);
+    await tree().run('DELETE FROM person WHERE id = ?', a);
+    same(await count(), { n: 3 });
+    await tree().run('DELETE FROM person WHERE id = ?', b);
+    same(await count(), { n: 0 });
+  },
+
   // ---------- who created a field (migration 0022) ----------
 
   'a field keeps the account that created it through every save, and only that account can make it personal': async () => {

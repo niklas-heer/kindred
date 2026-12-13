@@ -153,5 +153,5 @@ review, to a device unopened for 35 days, or to the suggester themselves, and a 
 - **Erasing a person** ([gdpr.md](gdpr.md)): the suggestions about them are deleted with them, and so are their files in storage
   at once, not left to the sweep. Their full name in other suggestions' notes and values is replaced.
 - **Exports** ([exchange.md](exchange.md)): suggestions and their files are not in the Markdown archive, GEDCOM or the nightly
-  archive; each says how many are left out.
+  archive. Once approved, files attached to a source are included in **GEDCOM with source attachments (ZIP)**.
 - Backups keep suggestions like everything else ([gdpr.md](gdpr.md#backups-and-the-nightly-archive)).

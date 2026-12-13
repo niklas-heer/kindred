@@ -22,10 +22,10 @@
 //
 // Nothing here touches storage: `writeGedcom` takes an ExTree, `readGedcom` returns what the file says.
 import { allGiven } from '../further-given.ts';
-import { yearIn } from '../parent-rules.ts';
 import { validDate } from '../dates.ts';
 import { fromGedcomDate, toGedcomDate } from './dates.ts';
 import { charsetOf } from './encoding.ts';
+import { restoreDetails } from './gedcom-detail.ts';
 import type { Confidence, ExCitation, ExEvent, ExParent, ExPerson, ExSource, ExTree, ExUnion, Issue, IssueCode, ParentKind, Sex, UnionKind } from './model.ts';
 import { EVENT_TYPES, type EventType, type Quality } from '../events.ts';
 
@@ -42,10 +42,9 @@ const DATE_EVENT: Record<DateEvent, { word: string; code: IssueCode }> = {
 };
 
 const CHUNK = 120; // characters per line, before escaping: keeps every line under GEDCOM's 255
-/** Nobody without a death record is taken as living who would be older than this. */
-const MAX_AGE = 110;
-/** The youngest a parent or a partner is assumed to be, to date a person from their children and partnerships. */
-const MIN_PARENT_AGE = 12;
+/** Bounds on expanding shared NOTE records so repeated pointers cannot multiply memory or database writes. */
+const MAX_ONE_SHARED_NOTE_CHARS = 500_000;
+const MAX_ALL_SHARED_NOTE_CHARS = 2_000_000;
 const UNION_KINDS: UnionKind[] = ['marriage', 'partnership', 'betrothal', 'other'];
 const PARENT_KINDS: ParentKind[] = ['biological', 'adoptive', 'foster', 'step'];
 const CONFIDENCES: Confidence[] = ['certain', 'probable', 'disputed'];
@@ -53,13 +52,14 @@ const ID = /^[A-Za-z0-9_.-]{1,80}$/;
 
 /** Tags a Kindred file reads or writes, or that carry nothing of interest. Anything else is reported as skipped. */
 const KNOWN = new Set([
-  'HEAD', 'INDI', 'FAM', 'TRLR', 'SUBM', 'CHAR', 'GEDC', 'VERS', 'FORM', 'DATE', 'TIME', 'NAME', 'GIVN', 'SURN', 'TYPE',
+  'HEAD', 'INDI', 'FAM', 'TRLR', 'SUBM', 'CHAR', 'GEDC', 'VERS', 'FORM', 'DATE', 'TIME', 'NAME', 'GIVN', 'SURN', 'NPFX', 'SPFX', 'TYPE',
   'SEX', 'BIRT', 'DEAT', 'PLAC', 'TITL', 'NICK', 'OCCU', 'NOTE', 'OBJE', 'FILE', 'FAMC', 'FAMS', 'PEDI', 'HUSB', 'WIFE',
-  'CHIL', 'MARR', 'DIV', 'CONC', 'CONT', 'CHAN', 'REFN', 'RIN',
+  'CHIL', 'MARR', 'DIV', 'ENGA', 'ANUL', 'CONC', 'CONT', 'CHAN', 'REFN', 'RIN', 'RESN', 'AGE', 'AGNC', 'CAUS',
   '_KINDRED_ID', '_KINDRED_KIND', '_KINDRED_CONFIDENCE', '_KINDRED_LIVING', '_KINDRED_BEGAN', '_KINDRED_END',
-  '_KINDRED_TREE', '_KINDRED_NAME',
-  'SOUR', 'PAGE', 'QUAY', 'DATA', 'TEXT', 'AUTH', 'PUBL', 'ABBR', 'EVEN', 'BAPM', 'CHR', 'CONF', 'BARM', 'BASM', 'EDUC', 'GRAD', 'RESI',
+  '_KINDRED_TREE', '_KINDRED_NAME', '_FREL', '_MREL',
+  'SOUR', 'PAGE', 'QUAY', 'DATA', 'TEXT', 'AUTH', 'PUBL', 'ABBR', 'EVEN', 'BAPM', 'CHR', 'CHRA', 'CONF', 'BARM', 'BASM', 'EDUC', 'GRAD', 'RESI',
   'EMIG', 'IMMI', 'NATU', 'RETI', 'BURI', 'CREM', 'CENS', '_MILT',
+  'ADOP', 'BLES', 'FCOM', 'ORDN', 'PROB', 'WILL', 'FACT', 'RELI', 'NATI', 'DSCR', 'CAST', 'PROP', 'NCHI', 'NMR',
   '_KINDRED_EVENT', '_KINDRED_TYPE', '_KINDRED_PARENT', '_KINDRED_DOC', '_KINDRED_MEDIA', '_KINDRED_DATE',
 ]);
 
@@ -70,10 +70,16 @@ const EVENT_TAG: Record<EventType, string> = {
   engagement: 'EVEN', retirement: 'RETI', burial: 'BURI', cremation: 'CREM', census: 'CENS', award: 'EVEN', custom: 'EVEN',
 };
 const EVEN_TYPE: Partial<Record<EventType, string>> = { military: 'Military service', engagement: 'Engagement', award: 'Award' };
-/** Tags read as events, beyond those Kindred writes: a bat mitzvah and the common military extension. */
+/** Tags read as events, beyond those Kindred writes: a bat mitzvah, adult christening and the common military extension. */
 const TAG_EVENT: Record<string, EventType> = {
   ...Object.fromEntries(Object.entries(EVENT_TAG).filter(([, tag]) => tag !== 'EVEN').map(([type, tag]) => [tag, type as EventType])),
-  BASM: 'bar-bat-mitzvah', _MILT: 'military',
+  BASM: 'bar-bat-mitzvah', CHRA: 'christening', _MILT: 'military',
+};
+/** Standard GEDCOM 5.5.1 individual events and attributes mapped into custom life events. */
+const CUSTOM_TAG_LABEL: Record<string, string> = {
+  ADOP: 'Adoption', BLES: 'Blessing', FCOM: 'First communion', ORDN: 'Ordination', PROB: 'Probate', WILL: 'Will',
+  FACT: 'Fact', RELI: 'Religion', NATI: 'Nationality', DSCR: 'Physical description', CAST: 'Caste', PROP: 'Property',
+  NCHI: 'Children count', NMR: 'Marriages count', TITL: 'Title',
 };
 const QUAY: Record<Quality, string> = { original: '3', derivative: '2', unsure: '1' };
 const qualityOf = (v: string | undefined): Quality | null => (v === '3' ? 'original' : v === '2' ? 'derivative' : v === '1' || v === '0' ? 'unsure' : null);
@@ -233,7 +239,6 @@ export function writeGedcom(tree: ExTree, now: Date = new Date(), attachments?: 
     writeNames(out, p, () => writeCites(2, `name:${p.id}`));
     if (p.sex) out.push(`1 SEX ${p.sex.toUpperCase()}`);
     if (p.title) emitText(out, 1, 'TITL', p.title);
-    if (p.nickname) emitText(out, 1, 'NICK', p.nickname);
     if (p.occupation) emitText(out, 1, 'OCCU', p.occupation);
     if (p.born || p.bornPlace || citesOf.has(`birth:${p.id}`)) {
       out.push('1 BIRT');
@@ -252,7 +257,8 @@ export function writeGedcom(tree: ExTree, now: Date = new Date(), attachments?: 
     for (const e of eventsOf.get(p.id) ?? []) {
       const tag = EVENT_TAG[e.type];
       const value = e.type === 'custom' ? '' : (e.label ?? '');
-      out.push(value ? `1 ${tag} ${esc(value.replace(/\s*[\r\n]+\s*/g, ' '))}` : `1 ${tag}`);
+      if (value) emitText(out, 1, tag, value.replace(/\s*[\r\n]+\s*/g, ' '));
+      else out.push(`1 ${tag}`);
       if (tag === 'EVEN') emitText(out, 2, 'TYPE', e.type === 'custom' ? (e.label ?? 'Event') : EVEN_TYPE[e.type]!);
       if (tag === 'EVEN' && e.type !== 'custom') out.push(`2 _KINDRED_TYPE ${e.type}`);
       if (tag === 'OCCU') out.push('2 _KINDRED_EVENT Y');
@@ -309,6 +315,8 @@ export function writeGedcom(tree: ExTree, now: Date = new Date(), attachments?: 
           emitText(out, 1, '_KINDRED_END', u.endReason ?? '');
           out.push(`2 DATE ${toGedcomDate(u.end)}`);
         }
+      } else if (u.endReason === 'divorce') {
+        out.push('1 DIV Y');
       }
     }
     for (const c of f.children) out.push(`1 CHIL ${xrefOf.get(c)}`);
@@ -348,7 +356,7 @@ export function writeGedcom(tree: ExTree, now: Date = new Date(), attachments?: 
   lost(people.filter((p) => p.epithet).length, 'epithet is not exported', 'epithets are not exported');
   lost(unwritten, 'citation of the death of someone marked living is not exported', 'citations of the deaths of people marked living are not exported');
   lost(people.filter((p) => p.portrait).length, 'portrait is referenced by its media key only; the picture is not included', 'portraits are referenced by their media key only; the pictures are not included');
-  return { text, losses };
+  return { text: tree.gedcomDetails?.length ? restoreDetails(text, tree, emitText) : text, losses };
 }
 
 function writeNames(out: string[], p: ExPerson, birthNameCites: () => void = () => {}) {
@@ -364,6 +372,7 @@ function writeNames(out: string[], p: ExPerson, birthNameCites: () => void = () 
   out.push(`1 NAME ${esc([given, ...further].map(inName).join(' '))} /${esc(inName(surname))}/`);
   out.push(`2 GIVN ${esc([given, ...further].join(further.length ? ', ' : ' '))}`);
   if (surname) out.push(`2 SURN ${esc(surname)}`);
+  if (p.nickname) emitText(out, 2, 'NICK', p.nickname);
   birthNameCites();
   const cg = line(p.currentGiven ?? p.given);
   const cs = line(p.currentSurname ?? p.surname ?? '');
@@ -379,9 +388,12 @@ const extOf = (mime: string) => ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'ima
 // ---------- reading ----------
 
 interface GNode {
+  line: number;
   level: number;
   tag: string;
   value: string;
+  /** True only when the raw GEDCOM value was an unescaped `@XREF@` pointer with no continuation lines. */
+  pointer: boolean;
   xref: string | null;
   children: GNode[];
 }
@@ -399,6 +411,7 @@ export interface IncomingUnion extends ExUnion {
 
 /** A life event as the file gives it. `key` is unique in the file; `person` is the person's file key. */
 export interface IncomingEvent extends Omit<ExEvent, 'id'> {
+  line?: number;
   key: string;
   preferredId: string | null;
 }
@@ -453,16 +466,16 @@ export interface Incoming {
 const LINE = /^(\d+)(?:\s+(@[^@\s]+@))?\s+([A-Za-z_][A-Za-z0-9_]*)(?: (.*))?$/;
 
 /**
- * Reads a GEDCOM file. Throws only when it holds no people or families at all; everything else is reported. `now` is
- * the day the file is read, to tell who cannot be living any more. `untitled` is the title, in the reader's language, of a
- * source the file gives neither a title nor any text.
+ * Reads a GEDCOM file. Throws only when it holds no people or families at all; everything else is reported. `_now` is
+ * kept for callers that pass a date. `untitled` is the title, in the reader's language, of a source the file gives
+ * neither a title nor any text.
  */
-export function readGedcom(text: string, now: Date = new Date(), untitled = 'Untitled source'): Incoming {
+export function readGedcom(text: string, _now: Date = new Date(), untitled = 'Untitled source'): Incoming {
   const issues: Issue[] = [];
   const roots: GNode[] = [];
   const stack: GNode[] = [];
   text
-    .replace(/^﻿/, '')
+    .replace(/^\uFEFF/, '')
     .split(/\r\n|\r|\n/)
     .forEach((raw, i) => {
       if (raw.trim() === '') return;
@@ -480,13 +493,15 @@ export function readGedcom(text: string, now: Date = new Date(), untitled = 'Unt
         const owner = stack[level - 1];
         if (!owner) return;
         owner.value += tag === 'CONT' ? `\n${unesc(value)}` : unesc(value);
+        owner.pointer = false;
         // Lines nested under this one (a CONC under a CONT) still belong to the same owner.
         stack[level] = owner;
         stack.length = level + 1;
         return;
       }
-      const isPointer = /^@[^@\s]+@$/.test(value);
-      const node: GNode = { level, tag, value: isPointer ? value : unesc(value), xref: m[2] ?? null, children: [] };
+      const trimmedVal = value.trim();
+      const isPointer = /^@[^@\s]+@$/.test(trimmedVal);
+      const node: GNode = { line: i, level, tag, value: isPointer ? trimmedVal : unesc(value), pointer: isPointer, xref: m[2] ?? null, children: [] };
       if (level === 0) roots.push(node);
       else {
         const parent = stack[level - 1];
@@ -510,19 +525,24 @@ export function readGedcom(text: string, now: Date = new Date(), untitled = 'Unt
 
   // Tags Kindred does not read, counted once each.
   const skipped = new Map<string, number>();
-  const walk = (n: GNode) => {
+  const skipTag = (tag: string, count = 1) => {
+    if (count > 0) skipped.set(tag, (skipped.get(tag) ?? 0) + count);
+  };
+  const walk = (n: GNode, repository = n.tag === 'REPO') => {
     for (const c of n.children) {
-      if (!KNOWN.has(c.tag)) skipped.set(c.tag, (skipped.get(c.tag) ?? 0) + 1);
-      else walk(c);
+      // These standard details travel in gedcom_detail. Addresses belong to repositories only.
+      const retained = (repository && ['ADDR', 'ADR1', 'ADR2', 'ADR3', 'CITY', 'STAE', 'POST', 'CTRY', 'WWW', 'CALN'].includes(c.tag))
+        || (n.tag === 'PLAC' && c.tag === 'MAP') || (n.tag === 'MAP' && ['LATI', 'LONG'].includes(c.tag))
+        || (n.tag === 'SOUR' && c.tag === 'REPO') || (n.tag === 'CALN' && c.tag === 'MEDI')
+        || (n.tag === 'FAM' && ['MARB', 'MARC', 'MARL', 'MARS', 'DIVF'].includes(c.tag));
+      if (!retained && !KNOWN.has(c.tag)) skipTag(c.tag);
+      else walk(c, repository || c.tag === 'REPO');
     }
   };
   for (const r of roots) {
     if (r.tag === 'HEAD') continue; // the header names the program that wrote the file; that is not data
-    if (!KNOWN.has(r.tag)) skipped.set(r.tag, (skipped.get(r.tag) ?? 0) + 1);
+    if (r.tag !== 'REPO' && !KNOWN.has(r.tag)) skipTag(r.tag);
     else walk(r);
-  }
-  for (const [tag, n] of skipped) {
-    issues.push({ level: 'skipped', code: 'exchange.issue.tag_skipped', vars: { tag, count: n }, message: `Skipped ${n}× ${tag}: Kindred does not import it` });
   }
 
   const head = roots.find((r) => r.tag === 'HEAD');
@@ -545,6 +565,64 @@ export function readGedcom(text: string, now: Date = new Date(), untitled = 'Unt
   const first = (n: GNode | undefined, tag: string) => n?.children.find((c) => c.tag === tag);
   const all = (n: GNode | undefined, tag: string) => n?.children.filter((c) => c.tag === tag) ?? [];
   const id = (s: string | undefined) => (s && ID.test(s) ? s : null);
+  const isRestricted = (n: GNode | undefined): boolean =>
+    all(n, 'RESN').some((r) => /\b(confidential|privacy|private)\b/i.test(r.value))
+    || all(n, '_PRIV').some((r) => r.value.toUpperCase() !== 'N');
+
+  // Top-level shared NOTE records (0 @N1@ NOTE ...). Expansion is bounded and restricted notes are never exposed.
+  const noteRecords = new Map<string, { text: string; restricted: boolean; used: boolean; expandedChars: number }>();
+  for (const r of roots) {
+    if (r.tag === 'NOTE' && r.xref) {
+      noteRecords.set(r.xref, { text: r.value, restricted: isRestricted(r), used: false, expandedChars: 0 });
+    }
+  }
+  let missingNotes = 0;
+  let restrictedNotes = 0;
+  let cappedNotes = 0;
+  let totalSharedNoteChars = 0;
+
+  /** Resolves inline and shared `@N@` NOTE children under `n`, respecting privacy restrictions and expansion bounds. */
+  const resolveNotes = (n: GNode | undefined, seenPtrs?: Set<string>): { text: string; pointer: string | null }[] => {
+    const out: { text: string; pointer: string | null }[] = [];
+    const localSeen = seenPtrs ?? new Set<string>();
+    for (const c of all(n, 'NOTE')) {
+      if (isRestricted(n) || isRestricted(c)) {
+        restrictedNotes++;
+        if (c.pointer) {
+          const rec = noteRecords.get(c.value);
+          if (rec) rec.used = true;
+        }
+        continue;
+      }
+      if (c.pointer) {
+        if (localSeen.has(c.value)) continue;
+        const rec = noteRecords.get(c.value);
+        if (!rec) {
+          missingNotes++;
+          continue;
+        }
+        rec.used = true;
+        if (rec.restricted) {
+          restrictedNotes++;
+          continue;
+        }
+        if (!rec.text.trim()) continue;
+        const len = rec.text.length;
+        if (rec.expandedChars + len > MAX_ONE_SHARED_NOTE_CHARS || totalSharedNoteChars + len > MAX_ALL_SHARED_NOTE_CHARS) {
+          cappedNotes++;
+          continue;
+        }
+        rec.expandedChars += len;
+        totalSharedNoteChars += len;
+        localSeen.add(c.value);
+        out.push({ text: rec.text, pointer: c.value });
+      } else {
+        out.push({ text: c.value, pointer: null });
+      }
+    }
+    return out;
+  };
+
   /** A date from the file. A date Kindred cannot hold exactly is kept as near as it can be, and the reader is told why. */
   const parseDate = (text: string | undefined, event: DateEvent, subject: string): string | null => {
     if (!text) return null;
@@ -556,12 +634,23 @@ export function readGedcom(text: string, now: Date = new Date(), untitled = 'Unt
     return p.date;
   };
 
+  const parseRelKind = (v: string | undefined): ParentKind | null => {
+    if (!v) return null;
+    const s = v.trim().toLowerCase();
+    if (s.includes('adopt')) return 'adoptive';
+    if (s.includes('foster')) return 'foster';
+    if (s.includes('step')) return 'step';
+    if (s.includes('birth') || s.includes('bio')) return 'biological';
+    return null;
+  };
+
   // ----- people -----
   const indis = roots.filter((r) => r.tag === 'INDI' && r.xref);
+  const fams = roots.filter((r) => r.tag === 'FAM' && r.xref);
   const known = new Set(indis.map((r) => r.xref!));
-  const famcKind = new Map<string, Map<string, { kind: ParentKind; confidence: Confidence }>>();
-  // People the file says nothing about being alive or dead: no death record and no Kindred living mark.
-  const unstated = new Set<string>();
+  const knownFams = new Set(fams.map((r) => r.xref!));
+  const famcKind = new Map<string, Map<string, { kind: ParentKind; husbKind: ParentKind | null; wifeKind: ParentKind | null; confidence: Confidence }>>();
+  const famcChildren = new Map<string, Set<string>>();
   const events: IncomingEvent[] = [];
   const citations: IncomingCitation[] = [];
   const inlineSources = new Map<string, IncomingSource>();
@@ -571,102 +660,325 @@ export function readGedcom(text: string, now: Date = new Date(), untitled = 'Unt
   const citesUnder = (n: GNode | undefined): { parent: string | null; cite: Omit<IncomingCitation, 'target'> }[] =>
     (n?.children ?? []).filter((c) => c.tag === 'SOUR' && c.value).map((c) => {
       let source = c.value;
-      if (!/^@[^@\s]+@$/.test(source)) {
+      if (!c.pointer) {
         const title = source.trim();
         source = `text:${title}`;
         if (!inlineSources.has(source)) inlineSources.set(source, { key: source, preferredId: null, title, author: null, publication: null, reference: null, date: null, note: '', document: null, media: null });
       }
-      const data = first(c, 'DATA');
-      const text = first(data, 'TEXT')?.value ?? first(c, 'TEXT')?.value ?? '';
+      const datas = all(c, 'DATA');
+      const dataDates = datas.map((d) => first(d, 'DATE')?.value.trim()).filter((d): d is string => !!d);
+      const texts = [
+        ...datas.flatMap((d) => all(d, 'TEXT').map((t) => t.value.trim())),
+        ...all(c, 'TEXT').map((t) => t.value.trim()),
+      ].filter(Boolean);
+      const citeNotes = resolveNotes(c).map((x) => x.text.trim()).filter(Boolean);
+      const parts: string[] = [];
+      for (const d of dataDates) {
+        const line = `Date: ${d}`;
+        if (!texts.some((t) => t.includes(d)) && !citeNotes.some((t) => t.includes(d))) parts.push(line);
+      }
+      parts.push(...texts, ...citeNotes);
       return {
         parent: first(c, '_KINDRED_PARENT')?.value ?? null,
-        cite: { source, page: first(c, 'PAGE')?.value || null, quality: qualityOf(first(c, 'QUAY')?.value), transcription: text.trim(), preferredId: id(first(c, '_KINDRED_ID')?.value) },
+        cite: { source, page: first(c, 'PAGE')?.value || null, quality: qualityOf(first(c, 'QUAY')?.value), transcription: parts.join('\n\n').trim(), preferredId: id(first(c, '_KINDRED_ID')?.value) },
       };
     });
+
+  const formatNoteBlock = (heading: string, text: string): string => (text.includes('\n') ? `${heading}:\n${text}` : `${heading}: ${text}`);
+  const isSingleShortLine = (s: string, max = 120) => !/[\r\n]/.test(s) && s.length <= max;
+
   const people: IncomingPerson[] = indis.map((r) => {
     const key = r.xref!;
     const names = all(r, 'NAME');
-    const married = (n: GNode) => n.children.some((c) => c.tag === 'TYPE' && /married/i.test(c.value));
-    const birthName = names.find((n) => !married(n)) ?? names[0];
-    const currentName = names.find((n) => married(n) && n !== birthName);
+    const nameType = (n: GNode) => first(n, 'TYPE')?.value.trim().toLowerCase() ?? '';
+    const isMarried = (n: GNode) => /married/i.test(nameType(n));
+    const isAka = (n: GNode) => /^(aka|nickname|also known as)$/i.test(nameType(n));
+    const isBirthName = (n: GNode) => /^(birth|maiden)$/i.test(nameType(n));
+    const birthName = names.find(isBirthName) ?? names.find((n) => !isMarried(n) && !isAka(n)) ?? names.find((n) => !isMarried(n)) ?? names[0];
+    const currentName = names.find((n) => isMarried(n) && n !== birthName);
     const parseName = (n: GNode | undefined) => {
-      if (!n) return { given: '', further: [] as string[], surname: null as string | null };
+      if (!n) return { given: '', further: [] as string[], surname: null as string | null, npfx: null as string | null };
       const m = /^(.*?)\s*\/([^/]*)\/\s*(.*)$/.exec(n.value);
       // Kindred writes a "/" inside a name as "∕" in NAME, where "/" marks the surname (GIVN and SURN carry it as it is).
       const slash = (s: string) => s.replace(/∕/g, '/');
       let given = slash(m ? m[1] : n.value).trim();
       let surname = slash(m ? m[2] : '').trim();
+      const npfx = first(n, 'NPFX')?.value.trim() || '';
       const givn = first(n, 'GIVN')?.value.trim();
+      const spfx = first(n, 'SPFX')?.value.trim() || '';
       const surn = first(n, 'SURN')?.value.trim();
       if (givn) given = givn;
+      else if (npfx && given.toLowerCase().startsWith(`${npfx.toLowerCase()} `)) given = given.slice(npfx.length).trim();
       if (surn) surname = surn;
+      if (spfx) {
+        if (!surname) surname = spfx;
+        else if (!surname.toLowerCase().startsWith(`${spfx.toLowerCase()} `) && surname.toLowerCase() !== spfx.toLowerCase()) surname = `${spfx} ${surname}`;
+      }
       // A comma-separated GIVN is a list of given names: the first is the given name, the others are further ones.
-      const names = givn?.includes(',') ? givn.split(',').map((x) => x.trim()).filter(Boolean) : [given];
-      return { given: names[0] ?? given, further: names.slice(1), surname: surname || null };
+      const parts = givn?.includes(',') ? givn.split(',').map((x) => x.trim()).filter(Boolean) : [given];
+      return { given: parts[0] ?? given, further: parts.slice(1), surname: surname || null, npfx: npfx || null };
     };
-    let { given, further, surname } = parseName(birthName);
+    const birthParsed = parseName(birthName);
+    let { given, further, surname } = birthParsed;
     if (!given) {
       given = 'Unnamed';
       issues.push({ level: 'warning', code: 'exchange.issue.no_given_name', vars: { id: key }, message: `${key} has no given name; it is called “Unnamed”` });
     }
     const cur = currentName ? parseName(currentName) : null;
+    // Nicknames: accept both GEDCOM 5.5.1 nested `2 NICK` under `NAME` and legacy top-level `1 NICK`.
+    const nickSeen = new Set<string>();
+    const nickList: string[] = [];
+    const addNick = (v: string | undefined) => {
+      const s = v?.trim();
+      if (!s) return;
+      const k = s.toLowerCase();
+      if (nickSeen.has(k)) return;
+      nickSeen.add(k);
+      nickList.push(s);
+    };
+    for (const n of all(r, 'NICK')) addNick(n.value);
+    for (const n of all(birthName, 'NICK')) addNick(n.value);
+    for (const nm of names) if (nm !== birthName) for (const n of all(nm, 'NICK')) addNick(n.value);
+    if (!nickList.length) {
+      for (const nm of names) {
+        if (nm === birthName || nm === currentName || !isAka(nm)) continue;
+        const p = parseName(nm);
+        if (p.given && !p.surname) addNick(allGiven(p.given, p.further));
+      }
+    }
+    const nickname = nickList.length ? nickList.join(', ') : null;
+
     const sexTag = first(r, 'SEX')?.value.toUpperCase();
     const sex: Sex | null = sexTag === 'M' ? 'm' : sexTag === 'F' ? 'f' : sexTag === 'X' ? 'x' : null;
-    const birth = first(r, 'BIRT');
-    const death = first(r, 'DEAT');
-    const dead = !!death && death.value.toUpperCase() !== 'N';
+    const births = all(r, 'BIRT');
+    const deaths = all(r, 'DEAT');
+    const realDeaths = deaths.filter((d) => d.value.toUpperCase() !== 'N');
+    const birth = births[0];
+    const death = realDeaths[0] ?? deaths[0];
+    const dead = realDeaths.length > 0;
     const livingTag = first(r, '_KINDRED_LIVING')?.value.toUpperCase();
-    if (!livingTag && !death) unstated.add(key);
-    // One NOTE is the biography exactly as written; several are joined as paragraphs.
-    const notes = all(r, 'NOTE').map((n) => n.value);
-    const bio = notes.length === 1 ? notes[0] : notes.map((n) => n.trim()).filter(Boolean).join('\n\n');
-    for (const c of citesUnder(birthName)) citations.push({ ...c.cite, target: { fact: 'name', person: key } });
+    // Never infer death from age alone: without an explicit DEAT or _KINDRED_LIVING N, keep the person living.
+    const living = livingTag === 'Y' || (livingTag !== 'N' && !dead);
+
+    // Citations on names, person record, birth and death.
+    for (const nm of names) for (const c of citesUnder(nm)) citations.push({ ...c.cite, target: { fact: 'name', person: key } });
+    for (const c of citesUnder(r)) citations.push({ ...c.cite, target: { fact: 'name', person: key } });
     for (const c of citesUnder(birth)) citations.push({ ...c.cite, target: { fact: 'birth', person: key } });
-    for (const c of citesUnder(death)) citations.push({ ...c.cite, target: { fact: 'death', person: key } });
+    if (death && death.value.toUpperCase() !== 'N') {
+      for (const c of citesUnder(death)) citations.push({ ...c.cite, target: { fact: 'death', person: key } });
+    }
+
+    // Biography: direct NOTE(s) plus non-restricted notes attached to NAME, BIRT and DEAT.
+    // Do not fold AGNC/AGE/CAUS/TYPE from BIRT/DEAT into biography.
+    const personNotePtrs = new Set<string>();
+    const directNotes = resolveNotes(r, personNotePtrs);
+    const subNoteBlocks: string[] = [];
+    for (const nm of names) {
+      for (const x of resolveNotes(nm, personNotePtrs)) {
+        const t = x.text.trim();
+        if (t) subNoteBlocks.push(formatNoteBlock('Name note', t));
+      }
+    }
+    for (const x of resolveNotes(birth, personNotePtrs)) {
+      const t = x.text.trim();
+      if (t) subNoteBlocks.push(formatNoteBlock('Birth note', t));
+    }
+    if (death && death.value.toUpperCase() !== 'N') {
+      for (const x of resolveNotes(death, personNotePtrs)) {
+        const t = x.text.trim();
+        if (t) subNoteBlocks.push(formatNoteBlock('Death note', t));
+      }
+    }
+    const bio = directNotes.length === 1 && subNoteBlocks.length === 0
+      ? directNotes[0].text
+      : [...directNotes.map((n) => n.text.trim()).filter(Boolean), ...subNoteBlocks].join('\n\n');
+
+    // A single plain undated OCCU (or TITL) with no event details stays on the person record and is never duplicated as an event.
+    // Dated, placed, annotated, cited or repeated OCCU/TITL tags become life events instead.
+    const hasEventDetails = (n: GNode, allowSameType = false) =>
+      !!first(n, '_KINDRED_EVENT')
+      || !!first(n, 'DATE')
+      || !!first(n, 'PLAC')
+      || all(n, 'NOTE').length > 0
+      || all(n, 'SOUR').length > 0
+      || !!first(n, 'AGE')
+      || !!first(n, 'AGNC')
+      || !!first(n, 'CAUS')
+      || (allowSameType
+        ? !!(n.value && first(n, 'TYPE')?.value.trim() && first(n, 'TYPE')!.value.trim().toLowerCase() !== n.value.trim().toLowerCase())
+        : !!first(n, 'TYPE'));
+    const primaryOccu = all(r, 'OCCU').find((o) => !hasEventDetails(o, true));
+    const primaryTitl = all(r, 'TITL').find((t) => !hasEventDetails(t, false));
+    const occupation = primaryOccu ? (primaryOccu.value || first(primaryOccu, 'TYPE')?.value || null) : null;
+    const title = (primaryTitl?.value || null) ?? birthParsed.npfx;
+
     // Life events, in the file's order.
     let ord = 0;
+    const extraBirths = new Set(births.slice(1));
+    const extraDeaths = new Set(realDeaths.slice(1));
     for (const n of r.children) {
-      const known = TAG_EVENT[n.tag];
-      if (!known && n.tag !== 'EVEN') continue;
-      // The person's own occupation is an OCCU without a date or place; one with either, or marked as an event, is an event too.
-      if (n.tag === 'OCCU' && !first(n, '_KINDRED_EVENT') && !first(n, 'DATE') && !first(n, 'PLAC')) continue;
+      const knownType = TAG_EVENT[n.tag];
+      const customBase = CUSTOM_TAG_LABEL[n.tag];
+      const isExtraBirth = n.tag === 'BIRT' && extraBirths.has(n);
+      const isExtraDeath = n.tag === 'DEAT' && extraDeaths.has(n);
+      if (!knownType && !customBase && n.tag !== 'EVEN' && !isExtraBirth && !isExtraDeath) continue;
+      if (n.tag === 'OCCU' && n === primaryOccu) continue;
+      if (n.tag === 'TITL' && n === primaryTitl) continue;
+
       const typeTag = first(n, 'TYPE')?.value.trim() ?? '';
       const marked = first(n, '_KINDRED_TYPE')?.value.toLowerCase() as EventType | undefined;
-      let type: EventType = known ?? 'custom';
+      let type: EventType = knownType ?? 'custom';
       if (n.tag === 'EVEN') {
-        const byName = (Object.entries(EVEN_TYPE) as [EventType, string][]).find(([, word]) => word.toLowerCase() === typeTag.toLowerCase())?.[0];
+        const lowerType = typeTag.toLowerCase();
+        const byName = (Object.entries(EVEN_TYPE) as [EventType, string][]).find(([, word]) => word.toLowerCase() === lowerType)?.[0]
+          ?? (lowerType === 'military' ? 'military' : undefined);
         type = marked && EVENT_TYPES.includes(marked) ? marked : byName ?? 'custom';
       }
-      const value = n.value && n.value.toUpperCase() !== 'Y' ? n.value : '';
-      const label = type === 'custom' ? (typeTag || value || 'Event') : (value || (known && typeTag ? typeTag : '') || null);
+
+      const rawValue = n.value && n.value.toUpperCase() !== 'Y' ? n.value.trim() : '';
+      let label: string | null = null;
+      const descParts: string[] = [];
+
+      if (isExtraBirth || isExtraDeath) {
+        const base = isExtraBirth ? 'Birth' : 'Death';
+        const heading = typeTag && typeTag.toLowerCase() !== base.toLowerCase() ? `${base} (${typeTag})` : base;
+        if (rawValue && isSingleShortLine(rawValue, 100)) label = rawValue.toLowerCase() === heading.toLowerCase() ? rawValue : `${heading}: ${rawValue}`;
+        else {
+          label = heading;
+          if (rawValue) descParts.push(rawValue);
+        }
+      } else if (n.tag === 'EVEN') {
+        if (type !== 'custom') {
+          if (rawValue && isSingleShortLine(rawValue, 120)) label = rawValue;
+          else if (rawValue) descParts.push(rawValue);
+          const expected = EVEN_TYPE[type]?.toLowerCase();
+          if (typeTag && typeTag.toLowerCase() !== expected && typeTag.toLowerCase() !== rawValue.toLowerCase()) {
+            if (!label) label = typeTag;
+            else descParts.push(`Type: ${typeTag}`);
+          }
+        } else {
+          if (typeTag && rawValue) {
+            if (isSingleShortLine(rawValue, 100)) {
+              label = typeTag.toLowerCase() === rawValue.toLowerCase() ? rawValue : `${typeTag}: ${rawValue}`;
+            } else {
+              label = typeTag;
+              descParts.push(rawValue);
+            }
+          } else if (typeTag) {
+            label = typeTag;
+          } else if (rawValue) {
+            if (isSingleShortLine(rawValue, 120)) label = rawValue;
+            else {
+              label = 'Event';
+              descParts.push(rawValue);
+            }
+          } else {
+            label = 'Event';
+          }
+        }
+      } else if (n.tag === 'FACT') {
+        if (typeTag && rawValue) {
+          if (isSingleShortLine(rawValue, 100)) {
+            label = typeTag.toLowerCase() === rawValue.toLowerCase() ? rawValue : `${typeTag}: ${rawValue}`;
+          } else {
+            label = typeTag;
+            descParts.push(rawValue);
+          }
+        } else if (typeTag) {
+          label = typeTag;
+        } else if (rawValue) {
+          if (isSingleShortLine(rawValue, 120)) label = rawValue;
+          else {
+            label = 'Fact';
+            descParts.push(rawValue);
+          }
+        } else {
+          label = 'Fact';
+        }
+      } else if (customBase) {
+        const heading = typeTag && typeTag.toLowerCase() !== customBase.toLowerCase() ? `${customBase} (${typeTag})` : customBase;
+        if (rawValue) {
+          if (isSingleShortLine(rawValue, 100)) {
+            label = rawValue.toLowerCase() === heading.toLowerCase() ? rawValue : `${heading}: ${rawValue}`;
+          } else {
+            label = heading;
+            descParts.push(rawValue);
+          }
+        } else {
+          label = heading;
+        }
+      } else if (n.tag === 'CHRA') {
+        const base = 'Adult christening';
+        const detail = rawValue || typeTag;
+        if (detail && isSingleShortLine(detail, 100)) {
+          label = detail.toLowerCase().startsWith(base.toLowerCase()) ? detail : `${base}: ${detail}`;
+        } else {
+          label = base;
+          if (detail) descParts.push(detail);
+        }
+      } else {
+        // Standard mapped event (BAPM, CHR, EDUC, OCCU, RESI, etc.)
+        if (rawValue && typeTag && typeTag.toLowerCase() !== rawValue.toLowerCase()) {
+          if (isSingleShortLine(rawValue, 100)) label = `${rawValue} (${typeTag})`;
+          else {
+            label = typeTag;
+            descParts.push(rawValue);
+          }
+        } else if (rawValue) {
+          if (isSingleShortLine(rawValue, 120)) label = rawValue;
+          else descParts.push(rawValue);
+        } else if (typeTag) {
+          label = typeTag;
+        }
+      }
+
+      const eventNotes = resolveNotes(n).map((x) => x.text.trim()).filter(Boolean);
+      const note = [...descParts, ...eventNotes].join('\n\n').trim();
+
       const subject = `${given} (${label ?? type})`;
       const raw = first(n, 'DATE')?.value;
       const span = raw ? /^\s*(?:FROM\s+(.+?))?\s*(?:TO\s+(.+))?\s*$/i.exec(raw) : null;
       const ranged = !!span && /^\s*(FROM|TO)\b/i.test(raw ?? '');
       const evKey = `${key}#${ord}`;
       events.push({
+        line: n.line,
         key: evKey,
         preferredId: id(first(n, '_KINDRED_ID')?.value),
         person: key,
         type,
-        label: label || null,
+        label: label || (type === 'custom' ? 'Event' : null),
         date: ranged ? parseDate(span![1], 'event', subject) : parseDate(raw, 'event', subject),
         endDate: ranged ? parseDate(span![2], 'event', subject) : null,
         place: first(n, 'PLAC')?.value || null,
-        note: all(n, 'NOTE').map((x) => x.value).join('\n\n').trim(),
+        note,
         ord: ord++,
       });
       for (const c of citesUnder(n)) citations.push({ ...c.cite, target: { fact: 'event', event: evKey } });
     }
     for (const f of all(r, 'FAMC')) {
+      if (f.value && !knownFams.has(f.value)) {
+        issues.push({ level: 'warning', code: 'exchange.issue.unknown_family_ref', vars: { person: key, family: f.value }, message: `${key} refers to family ${f.value}, which is not in the file` });
+        continue;
+      }
+      if (f.value) {
+        if (!famcChildren.has(f.value)) famcChildren.set(f.value, new Set());
+        famcChildren.get(f.value)!.add(key);
+      }
       const fc = citesUnder(f);
       if (fc.length) famcCites.push({ child: key, fam: f.value, cites: fc });
       const kindTag = first(f, '_KINDRED_KIND')?.value.toLowerCase() as ParentKind | undefined;
-      const pediTag = first(f, 'PEDI')?.value.toLowerCase();
+      const pediKind = parseRelKind(first(f, 'PEDI')?.value);
+      const husbKind = kindTag ? null : parseRelKind(first(f, '_FREL')?.value);
+      const wifeKind = kindTag ? null : parseRelKind(first(f, '_MREL')?.value);
       const conf = first(f, '_KINDRED_CONFIDENCE')?.value.toLowerCase() as Confidence | undefined;
-      const kind: ParentKind = kindTag && PARENT_KINDS.includes(kindTag) ? kindTag : pediTag === 'adopted' ? 'adoptive' : pediTag === 'foster' ? 'foster' : 'biological';
+      const kind: ParentKind = kindTag && PARENT_KINDS.includes(kindTag) ? kindTag : pediKind ?? 'biological';
       if (!famcKind.has(key)) famcKind.set(key, new Map());
-      famcKind.get(key)!.set(f.value, { kind, confidence: conf && CONFIDENCES.includes(conf) ? conf : 'certain' });
+      famcKind.get(key)!.set(f.value, { kind, husbKind, wifeKind, confidence: conf && CONFIDENCES.includes(conf) ? conf : 'certain' });
+    }
+    for (const f of all(r, 'FAMS')) {
+      if (f.value && !knownFams.has(f.value)) {
+        issues.push({ level: 'warning', code: 'exchange.issue.unknown_family_ref', vars: { person: key, family: f.value }, message: `${key} refers to family ${f.value}, which is not in the file` });
+      }
     }
     return {
       id: key,
@@ -680,13 +992,13 @@ export function readGedcom(text: string, now: Date = new Date(), untitled = 'Unt
       sex,
       born: parseDate(first(birth, 'DATE')?.value, 'birth', given),
       bornPlace: first(birth, 'PLAC')?.value ?? null,
-      died: parseDate(first(death, 'DATE')?.value, 'death', given),
-      diedPlace: first(death, 'PLAC')?.value ?? null,
-      living: livingTag ? livingTag === 'Y' : !dead,
-      title: first(r, 'TITL')?.value || null,
+      died: death && death.value.toUpperCase() !== 'N' ? parseDate(first(death, 'DATE')?.value, 'death', given) : null,
+      diedPlace: death && death.value.toUpperCase() !== 'N' ? (first(death, 'PLAC')?.value ?? null) : null,
+      living,
+      title,
       epithet: null,
-      occupation: all(r, 'OCCU').find((o) => !first(o, '_KINDRED_EVENT'))?.value || null,
-      nickname: first(r, 'NICK')?.value || null,
+      occupation,
+      nickname,
       bio: bio.trim() ? bio : null,
       portrait: null,
     };
@@ -698,34 +1010,52 @@ export function readGedcom(text: string, now: Date = new Date(), untitled = 'Unt
   const unions: IncomingUnion[] = [];
   const seenLink = new Set<string>();
   const famSpouses = new Map<string, string[]>();
-  for (const f of roots.filter((r) => r.tag === 'FAM' && r.xref)) {
+  for (const f of fams) {
     const xref = f.xref!;
-    const spouses = [first(f, 'HUSB')?.value, first(f, 'WIFE')?.value].filter((s): s is string => !!s && known.has(s));
-    const children = all(f, 'CHIL').map((c) => c.value).filter((c) => known.has(c));
-    for (const bad of [first(f, 'HUSB')?.value, first(f, 'WIFE')?.value, ...all(f, 'CHIL').map((c) => c.value)]) {
-      if (bad && !known.has(bad)) {
+    const husbs = all(f, 'HUSB').map((h) => h.value).filter(Boolean);
+    const wifes = all(f, 'WIFE').map((w) => w.value).filter(Boolean);
+    const chils = all(f, 'CHIL').map((c) => c.value).filter(Boolean);
+    for (const bad of [...husbs, ...wifes, ...chils]) {
+      if (!known.has(bad)) {
         issues.push({ level: 'warning', code: 'exchange.issue.unknown_ref', vars: { family: xref, person: bad }, message: `${xref} refers to ${bad}, who is not in the file` });
       }
     }
+    const spouses = [...new Set([...husbs, ...wifes].filter((s) => known.has(s)))];
+    const husbSet = new Set(husbs);
+    const wifeSet = new Set(wifes);
+    const children = [...new Set([...chils.filter((c) => known.has(c)), ...(famcChildren.get(xref) ?? [])])];
     for (const c of children) {
-      const k = famcKind.get(c)?.get(xref) ?? { kind: 'biological' as ParentKind, confidence: 'certain' as Confidence };
+      const k = famcKind.get(c)?.get(xref) ?? { kind: 'biological' as ParentKind, husbKind: null, wifeKind: null, confidence: 'certain' as Confidence };
       for (const s of spouses) {
         if (s === c || seenLink.has(`${c}|${s}`)) continue;
         seenLink.add(`${c}|${s}`);
-        parents.push({ child: c, parent: s, kind: k.kind, confidence: k.confidence });
+        const roleKind = husbSet.has(s) && k.husbKind ? k.husbKind : wifeSet.has(s) && k.wifeKind ? k.wifeKind : k.kind;
+        parents.push({ child: c, parent: s, kind: roleKind, confidence: k.confidence });
       }
     }
 
     famSpouses.set(xref, spouses);
     const marr = first(f, 'MARR');
+    const enga = first(f, 'ENGA');
     const div = first(f, 'DIV');
+    const anul = first(f, 'ANUL');
     const ended = first(f, '_KINDRED_END');
     const began = first(f, '_KINDRED_BEGAN');
     const famKind = first(f, '_KINDRED_KIND')?.value.toLowerCase();
+
+    // Family events (FAM/EVEN) and family/marriage/divorce notes are not manufactured onto spouses;
+    // still resolve note pointers so shared notes count as used and restricted/missing pointers are checked.
+    for (const ev of all(f, 'EVEN')) resolveNotes(ev);
+    const famNotePtrs = new Set<string>();
+    for (const holder of [f, marr, enga, div, anul, began, ended]) resolveNotes(holder, famNotePtrs);
+
+
     let kind: UnionKind | null = null;
     if (famKind === 'parents') kind = null;
     else if (famKind && UNION_KINDS.includes(famKind as UnionKind)) kind = famKind as UnionKind;
-    else if (marr || div) kind = 'marriage';
+    else if (marr || div || anul) kind = 'marriage';
+    else if (enga) kind = 'betrothal';
+    else if (began) kind = 'partnership';
     if (!kind) continue;
     if (spouses.length !== 2) {
       issues.push({
@@ -736,7 +1066,9 @@ export function readGedcom(text: string, now: Date = new Date(), untitled = 'Unt
       });
       continue;
     }
-    for (const c of [...citesUnder(marr), ...citesUnder(began)]) citations.push({ ...c.cite, target: { fact: 'partnership', union: xref } });
+    for (const holder of [marr, began, div, f, ...(kind === 'betrothal' ? [enga] : [])]) {
+      for (const c of citesUnder(holder)) citations.push({ ...c.cite, target: { fact: 'partnership', union: xref } });
+    }
     const u: IncomingUnion = {
       key: xref,
       id: first(f, '_KINDRED_ID')?.value ?? xref,
@@ -752,60 +1084,30 @@ export function readGedcom(text: string, now: Date = new Date(), untitled = 'Unt
     if (kind === 'marriage' && marr) {
       u.start = parseDate(first(marr, 'DATE')?.value, 'marriage', xref);
       u.place = first(marr, 'PLAC')?.value ?? null;
+    } else if (kind === 'betrothal' && enga) {
+      u.start = parseDate(first(enga, 'DATE')?.value, 'start', xref);
+      u.place = first(enga, 'PLAC')?.value ?? null;
     } else if (began) {
       u.start = parseDate(first(began, 'DATE')?.value, 'start', xref);
       u.place = first(began, 'PLAC')?.value ?? null;
+    } else if (marr) {
+      u.start = parseDate(first(marr, 'DATE')?.value, 'marriage', xref);
+      u.place = first(marr, 'PLAC')?.value ?? null;
+    } else if (enga) {
+      u.start = parseDate(first(enga, 'DATE')?.value, 'start', xref);
+      u.place = first(enga, 'PLAC')?.value ?? null;
     }
     if (div) {
       u.end = parseDate(first(div, 'DATE')?.value, 'divorce', xref);
       u.endReason = 'divorce';
+    } else if (anul) {
+      u.end = parseDate(first(anul, 'DATE')?.value, 'end', xref);
+      u.endReason = 'annulment';
     } else if (ended) {
       u.end = parseDate(first(ended, 'DATE')?.value, 'end', xref);
       u.endReason = ended.value || null;
     }
     unions.push(u);
-  }
-
-  // Other programs often write no death record for an old ancestor. Someone who would be over MAX_AGE now, by their
-  // own dates or by their children's, grandchildren's or partnerships' (a parent or partner is at least MIN_PARENT_AGE),
-  // is taken as having died on a date not known, which is how Kindred holds that: not living, and no death date.
-  const childrenOf = new Map<string, string[]>();
-  for (const l of parents) childrenOf.set(l.parent, [...(childrenOf.get(l.parent) ?? []), l.child]);
-  const ownYears = new Map<string, number[]>();
-  const noteYear = (key: string, y: number) => {
-    if (!isNaN(y)) ownYears.set(key, [...(ownYears.get(key) ?? []), y]);
-  };
-  for (const p of people) [p.born, p.died].forEach((d) => noteYear(p.id, yearIn(d)));
-  for (const u of unions) for (const d of [u.start, u.end]) for (const k of [u.a, u.b]) noteYear(k, yearIn(d) - MIN_PARENT_AGE);
-  /** The latest year a person can have been born in, by what the file says; NaN when nothing says. */
-  const bornBy = new Map<string, number>();
-  const latestBirth = (key: string, path: Set<string>): number => {
-    if (bornBy.has(key)) return bornBy.get(key)!;
-    if (path.has(key)) return NaN; // a loop in the file: the reader reports it elsewhere
-    path.add(key);
-    const years = [...(ownYears.get(key) ?? [])];
-    for (const c of childrenOf.get(key) ?? []) years.push(latestBirth(c, path) - MIN_PARENT_AGE);
-    path.delete(key);
-    const known = years.filter((y) => !isNaN(y));
-    const y = known.length ? Math.min(...known) : NaN;
-    bornBy.set(key, y);
-    return y;
-  };
-  let presumedDead = 0;
-  for (const p of people) {
-    if (!unstated.has(p.id)) continue;
-    if (latestBirth(p.id, new Set()) < now.getUTCFullYear() - MAX_AGE) {
-      p.living = false;
-      presumedDead++;
-    }
-  }
-  if (presumedDead) {
-    issues.push({
-      level: 'warning',
-      code: 'exchange.issue.presumed_dead',
-      vars: { count: presumedDead, years: MAX_AGE },
-      message: `${presumedDead} ${presumedDead === 1 ? 'person has' : 'people have'} no death record but would be over ${MAX_AGE} now, so ${presumedDead === 1 ? 'is' : 'are'} imported as died, date unknown`,
-    });
   }
 
   // A parent link's citation names its parent (_KINDRED_PARENT); one from another program is about both parents of that family.
@@ -820,25 +1122,60 @@ export function readGedcom(text: string, now: Date = new Date(), untitled = 'Unt
     ...roots.filter((r) => r.tag === 'SOUR' && r.xref).map((r): IncomingSource => {
       const date = first(r, '_KINDRED_DATE')?.value;
       // The source's own text ("text from source") is kept in its note, after any NOTE.
-      const text = (first(r, 'TEXT')?.value ?? first(first(r, 'DATA'), 'TEXT')?.value ?? '').trim();
+      const texts = [
+        ...all(r, 'TEXT').map((t) => t.value.trim()),
+        ...all(r, 'DATA').flatMap((d) => all(d, 'TEXT').map((t) => t.value.trim())),
+      ].filter(Boolean);
+      const sourceText = texts.join('\n\n');
+      const sourceNotes = resolveNotes(r).map((x) => x.text.trim()).filter(Boolean);
       // Without a title of its own, the start of its text, else the words for "untitled"; never the file's xref.
       const given = (first(r, 'TITL')?.value || first(r, 'ABBR')?.value || '').trim();
+      const caln = first(first(r, 'REPO'), 'CALN')?.value || null;
       return {
         key: r.xref!,
         preferredId: id(first(r, '_KINDRED_ID')?.value),
-        title: given || titleFromText(text) || untitled,
+        title: given || titleFromText(sourceText) || untitled,
         ...(!given && { untitled: true }),
         author: first(r, 'AUTH')?.value || null,
         publication: first(r, 'PUBL')?.value || null,
-        reference: first(r, 'REFN')?.value || null,
+        reference: first(r, 'REFN')?.value || caln,
         date: date && validDate(date.replace(/^~/, '')) ? date : null,
-        note: [...all(r, 'NOTE').map((x) => x.value), text].join('\n\n').trim(),
+        note: [...sourceNotes, ...texts].join('\n\n').trim(),
         document: id(first(r, '_KINDRED_DOC')?.value),
         media: first(r, '_KINDRED_MEDIA')?.value || null,
       };
     }),
     ...inlineSources.values(),
   ];
+
+  // Report skipped tags and omitted notes/events/sources once each.
+  for (const [tag, n] of skipped) {
+    issues.push({ level: 'skipped', code: 'exchange.issue.tag_skipped', vars: { tag, count: n }, message: `Skipped ${n}× ${tag}: Kindred does not import it` });
+  }
+  if (missingNotes) {
+    issues.push({ level: 'skipped', code: 'exchange.issue.note_missing', vars: { count: missingNotes }, message: `${missingNotes}× a note the file does not hold was referenced; those notes were left out` });
+  }
+  if (restrictedNotes) {
+    issues.push({
+      level: 'skipped',
+      code: 'exchange.issue.restricted_note',
+      vars: { count: restrictedNotes },
+      message: `${restrictedNotes} restricted ${restrictedNotes === 1 ? 'note' : 'notes'} (marked confidential or private) ${restrictedNotes === 1 ? 'was' : 'were'} not imported`,
+    });
+  }
+  if (cappedNotes) {
+    issues.push({ level: 'warning', code: 'exchange.issue.note_limit', vars: { count: cappedNotes }, message: `${cappedNotes}× a shared note was skipped because expanding shared notes reached the safety limit` });
+  }
+  const unattachedNotes = [...noteRecords.values()].filter((r) => !r.used && !r.restricted && r.text.trim()).length;
+  if (unattachedNotes) {
+    issues.push({
+      level: 'skipped',
+      code: 'exchange.issue.unattached_notes',
+      vars: { count: unattachedNotes },
+      message: `${unattachedNotes} top-level ${unattachedNotes === 1 ? 'note was' : 'notes were'} not linked to any person, family or source and ${unattachedNotes === 1 ? 'was' : 'were'} not imported`,
+    });
+  }
+
   const sourceKeys = new Set(sources.map((x) => x.key));
   const missing = citations.filter((c) => !sourceKeys.has(c.source)).length;
   if (missing) issues.push({ level: 'skipped', code: 'exchange.issue.source_missing', vars: { count: missing }, message: `${missing}× a source the file does not hold was cited; those citations were left out` });

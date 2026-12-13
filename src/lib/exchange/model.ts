@@ -2,6 +2,7 @@
 // a GEDCOM or Markdown file. Pure: it imports nothing from storage or the server at runtime, so the Node scripts, the
 // Worker and the unit tests all share it. What needs the server's secret (a secret vote's struck guests) is passed in. Dates are Kindred's partial dates ("1953", "1953-08",
 // "1953-08-08"), with "~" in front of an approximate one.
+import type { DetailRow } from './gedcom-detail.ts';
 import { parseFurther } from '../further-given.ts';
 import type { Key } from '../i18n/dictionary.ts';
 import type { Vars } from '../i18n/types.ts';
@@ -164,10 +165,12 @@ export interface ExVote {
 
 /** What a reader of the tree may be given: the server's `voterKey` (votes/voter-key.server.ts), only by callers that run on the server. */
 export interface ReadOptions {
+  includeGedcomDetails?: boolean;
   voterKey?: (vote: string, secret: boolean, voterId: string) => Promise<string>;
 }
 
 export interface ExTree {
+  gedcomDetails?: DetailRow[];
   id: string;
   name: string;
   people: ExPerson[];
@@ -276,6 +279,7 @@ export async function readTree(d: Db, opts: ReadOptions = {}): Promise<ExTree> {
   const votes = await readVotes(d, opts);
   const count = async (sql: string) => (await d.get<{ n: number }>(sql))?.n ?? 0;
   return {
+    ...(opts.includeGedcomDetails ? { gedcomDetails: await d.all<DetailRow>('SELECT batch, ref, person, source, partner, payload FROM gedcom_detail ORDER BY batch, ref') } : {}),
     id: meta.id ?? '',
     name: meta.name ?? meta.id ?? '',
     people: people.map((r) => ({

@@ -4,7 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fromGedcomDate } from './dates.ts';
 import { decodeGedcom } from './encoding.ts';
-import { readGedcom } from './gedcom.ts';
+import { emptyTree } from './fixture.ts';
+import { readGedcom, writeGedcom } from './gedcom.ts';
+import { planImport } from './plan.ts';
 
 const NOW = new Date('2026-11-09T12:00:00Z');
 const file = (...lines: string[]) => ['0 HEAD', '1 CHAR UTF-8', ...lines, '0 TRLR'].join('\r\n');
@@ -12,7 +14,7 @@ const living = (text: string) => Object.fromEntries(readGedcom(text, NOW).people
 
 // ---------- who is living ----------
 
-test('a person born more than 110 years ago without a death record is not imported as living', () => {
+test('people with no explicit death record stay living and do not export fabricated DEAT Y', () => {
   const text = file(
     '0 @I1@ INDI', '1 NAME Johann /Schmied/', '1 BIRT', '2 DATE 12 MAR 1788',
     '0 @I2@ INDI', '1 NAME Mia /Schmied/', '1 BIRT', '2 DATE 1990',
@@ -20,12 +22,13 @@ test('a person born more than 110 years ago without a death record is not import
     '0 @I4@ INDI', '1 NAME Just /Young/', '1 BIRT', '2 DATE 1916',
     '0 @I5@ INDI', '1 NAME Nobody /Knows/',
   );
-  assert.deepEqual(living(text), { Johann: false, Mia: true, Old: false, Just: true, Nobody: true });
-  const issue = readGedcom(text, NOW).issues.find((i) => i.code === 'exchange.issue.presumed_dead');
-  assert.equal(issue?.vars.count, 2, 'the reader is told once, with how many');
+  assert.deepEqual(living(text), { Johann: true, Mia: true, Old: true, Just: true, Nobody: true });
+  const plan = planImport(readGedcom(text, NOW), emptyTree(), (g) => g.toLowerCase());
+  const exported = writeGedcom({ ...emptyTree(), people: plan.add }, NOW).text;
+  assert.doesNotMatch(exported, /\r\n1 DEAT/, 'no fabricated DEAT Y is written for people without a death record');
 });
 
-test('a person without dates whose child, grandchild or partnership is old enough is not living', () => {
+test('parents and partners without a death record are not inferred dead from family dates', () => {
   const text = file(
     '0 @G@ INDI', '1 NAME Grand /Vater/',
     '0 @P@ INDI', '1 NAME Parent /Vater/',
@@ -39,17 +42,22 @@ test('a person without dates whose child, grandchild or partnership is old enoug
     '0 @F3@ FAM', '1 HUSB @H@', '1 WIFE @W@', '1 MARR', '2 DATE 1890',
     '0 @F4@ FAM', '1 WIFE @M@', '1 CHIL @N@',
   );
-  // The child was born in 1925, so the parent was born by about 1913 and the grandparent by about 1901.
-  assert.deepEqual(living(text), { Grand: false, Parent: false, Child: true, Wed: false, Hus: false, New: true, Mother: true });
+  assert.deepEqual(living(text), { Grand: true, Parent: true, Child: true, Wed: true, Hus: true, New: true, Mother: true });
 });
 
-test('a death record, DEAT N and a Kindred file’s own living mark are taken as they are', () => {
+test('explicit death records, DEAT N and Kindred living flags are preserved as written', () => {
   const text = file(
     '0 @I1@ INDI', '1 NAME Dead /Known/', '1 BIRT', '2 DATE 1990', '1 DEAT Y',
     '0 @I2@ INDI', '1 NAME Stated /Living/', '1 _KINDRED_LIVING Y', '1 BIRT', '2 DATE 1800',
     '0 @I3@ INDI', '1 NAME Not /Dead/', '1 BIRT', '2 DATE 1990', '1 DEAT N',
+    '0 @I4@ INDI', '1 NAME Stated /Dead/', '1 _KINDRED_LIVING N', '1 BIRT', '2 DATE 1990',
   );
-  assert.deepEqual(living(text), { Dead: false, Stated: true, Not: true });
+  assert.deepEqual(living(text), { Dead: false, Stated: false, Not: true });
+  const people = readGedcom(text, NOW).people;
+  assert.equal(people.find((p) => p.id === '@I1@')!.living, false);
+  assert.equal(people.find((p) => p.id === '@I2@')!.living, true);
+  assert.equal(people.find((p) => p.id === '@I3@')!.living, true);
+  assert.equal(people.find((p) => p.id === '@I4@')!.living, false);
 });
 
 test('a family with a loop in the file does not hang the reader', () => {
@@ -59,7 +67,7 @@ test('a family with a loop in the file does not hang the reader', () => {
     '0 @F1@ FAM', '1 HUSB @A@', '1 CHIL @B@',
     '0 @F2@ FAM', '1 HUSB @B@', '1 CHIL @A@',
   );
-  assert.deepEqual(living(text), { A: false, B: false });
+  assert.deepEqual(living(text), { A: true, B: true });
 });
 
 // ---------- character sets ----------

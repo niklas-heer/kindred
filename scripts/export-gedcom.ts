@@ -25,7 +25,7 @@ if (!existsSync(path)) {
 }
 // Read-only: an export never migrates, checkpoints or otherwise writes the family's file.
 const d = new DatabaseSync(path, { readOnly: true });
-const model = await readTree(wrap(d));
+const model = await readTree(wrap(d), { includeGedcomDetails: true });
 d.close();
 const { text, losses } = writeGedcom(model);
 if (out) writeFileSync(out, text);
