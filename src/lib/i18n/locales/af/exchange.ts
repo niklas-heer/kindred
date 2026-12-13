@@ -54,6 +54,7 @@ export default {
   "exchange.page.subtitle": "Haal die familie uit as GEDCOM of ’n Markdown-argief, of bring ’n GEDCOM-lêer in.",
   "exchange.export.heading": "Uitvoer",
   "exchange.export.text": "Redigeerders en rentmeesters kan die hele familie aflaai: almal se name, datums, plekke, skakels en lewensbeskrywings. Kontakbesonderhede en ander velde is nie in die lêer nie, maar die res is privaat vir jou familie, so hou die lêer net so privaat as die familie.",
+  "exchange.export.portable": "GEDCOM vir ander programme (sonder Kindred-ID’s en ekstra velde)",
   "exchange.export.bundle": "GEDCOM met bronaanhegsels (ZIP)",
   "exchange.export.gedcom": "Laai GEDCOM 5.5.1 af",
   "exchange.export.markdown": "Laai Markdown-argief af (ZIP)",

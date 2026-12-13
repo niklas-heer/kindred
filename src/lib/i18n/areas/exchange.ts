@@ -52,6 +52,7 @@ export const en = {
   "exchange.page.subtitle": "Take the family out as GEDCOM or a Markdown archive, or bring a GEDCOM file in.",
   "exchange.export.heading": "Export",
   "exchange.export.text": "Editors and stewards can download the whole family: everyone’s names, dates, places, links and biographies. Contact details and other fields are not in the file, but the rest is private to your family, so keep the file as private as the family.",
+  "exchange.export.portable": "GEDCOM for other programs (omit Kindred IDs and extra fields)",
   "exchange.export.bundle": "GEDCOM with source attachments (ZIP)",
   "exchange.export.gedcom": "Download GEDCOM 5.5.1",
   "exchange.export.markdown": "Download Markdown archive (ZIP)",

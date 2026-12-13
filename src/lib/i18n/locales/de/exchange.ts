@@ -53,6 +53,7 @@ export default {
   "exchange.page.subtitle": "Nimm die Familie als GEDCOM oder als Markdown-Archiv heraus, oder bring eine GEDCOM-Datei hinein.",
   "exchange.export.heading": "Export",
   "exchange.export.text": "Alle mit Bearbeitungs- oder Verwaltungsrecht können die ganze Familie herunterladen: alle Namen, Daten, Orte, Verbindungen und Biografien. Kontaktdaten und andere Felder sind nicht in der Datei, der Rest ist aber privat für eure Familie, also behandle die Datei so vertraulich wie die Familie selbst.",
+  "exchange.export.portable": "GEDCOM für andere Programme (ohne Kindred-IDs und Zusatzfelder)",
   "exchange.export.bundle": "GEDCOM mit Quellenanhängen (ZIP)",
   "exchange.export.gedcom": "GEDCOM 5.5.1 herunterladen",
   "exchange.export.markdown": "Markdown-Archiv (ZIP) herunterladen",

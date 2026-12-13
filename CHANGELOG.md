@@ -12,6 +12,7 @@ Changes on `main` since 2.7.1. They are not in a release yet.
 ### Added
 - Editors and stewards can attach images and PDFs when creating or editing a source. Members can open the files. A failed transfer can be retried without creating a second source.
 - Editors and stewards can download a GEDCOM ZIP with the images and PDFs attached to sources. Extract the ZIP before importing the GEDCOM in another program.
+- **GEDCOM for other programs** omits Kindred IDs and extensions that Gramps can interpret as extra events. It works with both GEDCOM downloads.
 - GEDCOM downloads preserve more details from new imports, including family events, descriptions of uncertain births, ages, employers, schools, causes of death, place coordinates, linked repositories and multimedia references.
 
 ### Fixed

@@ -33,16 +33,19 @@ test('preview, import and download keep a nickname, residence and shared notes',
   await page.getByRole('switch', { name: /Add to this family/ }).click();
   await page.getByRole('button', { name: 'Add to the family', exact: true }).click();
   await expect(page.locator('.exchange-done')).toContainText('New people: 1');
+  await page.getByRole('switch', { name: /GEDCOM for other programs/ }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Download GEDCOM 5.5.1', exact: true }).click();
   const ged = await readFile(await (await pending).path(), 'utf8');
   for (const fact of ['NICK Zori', 'RESI', 'DATE 1842', 'PLAC Samplebridge', 'Recorded in the village census.', 'Moved to the old mill.', 'CONT The ledger lists the east wing.']) {
     expect(ged).toContain(fact);
   }
+  expect(ged).not.toContain('_KINDRED_');
   expect(ged).not.toMatch(/NOTE @+N[89]@+/);
   const zipped = page.waitForEvent('download');
   await page.getByRole('link', { name: 'GEDCOM with source attachments (ZIP)' }).click();
   const archive = await readFile(await (await zipped).path());
   expect(archive.readUInt32LE(0)).toBe(0x04034b50);
+  expect(archive.includes(Buffer.from('_KINDRED_'))).toBe(false);
   expect(archive.includes(Buffer.from('Moved to the old mill.'))).toBe(true);
 });

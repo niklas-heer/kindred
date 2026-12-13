@@ -52,6 +52,7 @@ export default {
   "exchange.page.subtitle": "家族を、GEDCOMまたはMarkdownのアーカイブとして持ち出したり、GEDCOMファイルを取り込んだりできます。",
   "exchange.export.heading": "エクスポート",
   "exchange.export.text": "編集者と世話役は、家族全体をダウンロードできます。全員の名前、日付、場所、つながり、伝記が含まれます。連絡先やほかの項目はファイルに入りませんが、それ以外は家族だけのものです。ファイルも家族と同じくらい大切に扱ってください。",
+  "exchange.export.portable": "他のソフト向けの GEDCOM（Kindred の ID と追加項目を除く）",
   "exchange.export.bundle": "資料の添付ファイルを含むGEDCOM（ZIP）",
   "exchange.export.gedcom": "GEDCOM 5.5.1をダウンロード",
   "exchange.export.markdown": "Markdownアーカイブ（ZIP）をダウンロード",

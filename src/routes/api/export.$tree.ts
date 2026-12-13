@@ -10,7 +10,9 @@ export const Route = createFileRoute('/api/export/$tree')({
         const text = (body: string, status: number) =>
           new Response(body, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
         if (!/^[a-z0-9-]{1,64}$/.test(params.tree)) return text('not found', 404);
-        const format = new URL(request.url).searchParams.get('format');
+        const query = new URL(request.url).searchParams;
+        const format = query.get('format');
+        const portable = query.get('portable') === '1';
         if (format !== 'gedcom' && format !== 'gedcom-zip' && format !== 'markdown') return text('Choose format=gedcom, format=gedcom-zip or format=markdown.', 400);
 
         const [{ requireCan }, { AuthError }] = await Promise.all([import('~/lib/auth/guard.server'), import('~/lib/auth/errors')]);
@@ -23,8 +25,8 @@ export const Route = createFileRoute('/api/export/$tree')({
         }
 
         const { gedcomExport, gedcomBundle, markdownExport } = await import('~/lib/exchange/export.server');
-        const file = format === 'gedcom-zip' ? await gedcomBundle(params.tree)
-          : format === 'gedcom' ? await gedcomExport(params.tree) : await markdownExport(params.tree);
+        const file = format === 'gedcom-zip' ? await gedcomBundle(params.tree, undefined, portable)
+          : format === 'gedcom' ? await gedcomExport(params.tree, undefined, portable) : await markdownExport(params.tree);
         return new Response(file.body as BodyInit, {
           headers: {
             'Content-Type': file.contentType,

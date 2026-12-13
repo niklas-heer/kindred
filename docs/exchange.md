@@ -25,6 +25,11 @@ GET /api/export/<family>?format=gedcom-zip  → <family>-gedcom-<date>.zip
 GET /api/export/<family>?format=markdown    → <family>-markdown-<date>.zip
 ```
 
+Turn on **GEDCOM for other programs** to move to Gramps or another reader that treats Kindred tags as
+events or errors. This applies to both GEDCOM downloads (`&portable=1`). It omits Kindred IDs, living flags,
+confidence labels and internal links. The dates and places of a partnership travel as family events.
+Leave the switch off for a file you plan to bring back to Kindred.
+
 Choose **GEDCOM with source attachments (ZIP)** when moving scans and photographs to another program.
 Extract the ZIP first. Keep the `sources/` folder next to the `.ged` file when you open it. Each source lists its
 attachments as `OBJE` entries with relative `FILE` paths. The original filenames appear as titles. Which attachments
@@ -47,7 +52,7 @@ Both read `data/<family>.db`, or `$KINDRED_DATA_DIR/<family>.db`, and report wha
 ## GEDCOM 5.5.1
 
 The file is LINEAGE-LINKED, in UTF-8, with CRLF line endings. Kindred's own facts that GEDCOM does not have are
-carried in `_KINDRED_*` tags, which other programs skip, so a file made here comes back as the same family.
+carried in `_KINDRED_*` tags by default. Some readers treat them as new facts. The switch above removes them.
 
 | In Kindred | In GEDCOM | Notes |
 | --- | --- | --- |

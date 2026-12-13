@@ -1,6 +1,7 @@
 // Exports of a family, for the export route and the Node scripts' shared logic: the GEDCOM text, the Markdown
 // archive as a ZIP, and the list of what each format leaves out. Server-only where it reads the family's
 // database and its pictures; the writers themselves (gedcom.ts, markdown.ts, zip.ts) are pure.
+import { forOtherPrograms } from './portable.ts';
 import { db, media } from '../db.server.ts';
 import type { ArchiveFile } from './markdown.ts';
 import { markdownArchive, noteNames, portraitPath } from './markdown.ts';
@@ -16,14 +17,14 @@ export type ExportFormat = 'gedcom' | 'markdown';
 const stamp = (now: Date) => now.toISOString().slice(0, 10);
 
 /** The GEDCOM file for a family, as text, with its name and what the format leaves out. */
-export async function gedcomExport(tree: string, now: Date = new Date()) {
+export async function gedcomExport(tree: string, now: Date = new Date(), portable = false) {
   const t = await readTree(db(tree), { includeGedcomDetails: true });
   const { text, losses } = writeGedcom(t, now);
-  return { body: text, losses: [...losses, ...(await researchGedcomLosses(tree))], filename: `${tree}-${stamp(now)}.ged`, contentType: 'text/plain; charset=utf-8' };
+  return { body: portable ? forOtherPrograms(text) : text, losses: [...losses, ...(await researchGedcomLosses(tree))], filename: `${tree}-${stamp(now)}.ged`, contentType: 'text/plain; charset=utf-8' };
 }
 
 /** Only files attached to the exported sources. Never follow filenames or paths supplied by a GEDCOM. */
-export async function gedcomBundle(tree: string, now: Date = new Date()) {
+export async function gedcomBundle(tree: string, now: Date = new Date(), portable = false) {
   const d = db(tree);
   const model = await readTree(d, { includeGedcomDetails: true });
   const sources = new Set(model.sources?.map((s) => s.id));
@@ -46,7 +47,7 @@ export async function gedcomBundle(tree: string, now: Date = new Date()) {
   }
   const { text } = writeGedcom(model, now, links);
   async function* entries(): AsyncGenerator<ArchiveFile> {
-    yield { path: `${tree}.ged`, data: text };
+    yield { path: `${tree}.ged`, data: portable ? forOtherPrograms(text) : text };
     for (const scan of scans) {
       const file = await media.get(tree, scan.key);
       if (!file) throw new Error('missing_source_attachment');

@@ -71,15 +71,18 @@ function ExchangePage() {
 
 function ExportSection({ tree }: { tree: string }) {
   const t = useT();
+  const [portable, setPortable] = useState(false);
+  const option = portable ? '&portable=1' : '';
   return (
     <section className="exchange-section" aria-labelledby="export-heading" data-tour="export">
       <h2 id="export-heading">{t('exchange.export.heading')}</h2>
       <p className="exchange-text">{t('exchange.export.text')}</p>
+      <Switch checked={portable} onChange={setPortable}>{t('exchange.export.portable')}</Switch>
       <div className="exchange-actions">
-        <a className="exchange-link" href={`/api/export/${tree}?format=gedcom`} download>
+        <a className="exchange-link" href={`/api/export/${tree}?format=gedcom${option}`} download>
           {t('exchange.export.gedcom')}
         </a>
-        <a className="exchange-link" href={`/api/export/${tree}?format=gedcom-zip`} download>
+        <a className="exchange-link" href={`/api/export/${tree}?format=gedcom-zip${option}`} download>
           {t('exchange.export.bundle')}
         </a>
         <a className="exchange-link" href={`/api/export/${tree}?format=markdown`} download>
