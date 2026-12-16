@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kindred · A family tree your whole family shares</title>
+    <meta
+      name="description"
+      content="An open-source, self-hosted family tree with stories, portraits, maps and a shared home page. Try the interactive sample or open the live demo of two invented families."
+    />
+    <meta name="theme-color" content="#171d28" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://kindred.nheer.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kindred.nheer.io/" />
+    <meta property="og:title" content="Kindred · A family tree your whole family shares" />
+    <meta
+      property="og:description"
+      content="Open-source, self-hosted family tree with stories, drawn portraits, maps and printable family books. Explore the live demo with two invented families."
+    />
+    <meta property="og:image" content="https://kindred.nheer.io/social.png" />
+    <meta
+      property="og:image:alt"
+      content="Kindred website showing the interactive sample family tree of the invented Lindqvist-Ashworth family."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/eb-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <div class="opening">
+      <header class="wrap site-header">
+        <a class="brand" href="/">
+          <img src="/favicon.svg" alt="" width="36" height="36" />
+          <span>Kindred</span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="#explore">Sample tree</a>
+          <a href="#features">Features</a>
+          <a href="#video">Video</a>
+          <a href="https://github.com/niklas-heer/kindred/tree/main/docs" data-count="docs">Docs</a>
+          <a href="https://github.com/niklas-heer/kindred" data-count="github">GitHub</a>
+          <a class="nav-demo" href="https://kindred-demo.niklas-heer.workers.dev/" data-count="demo">Live demo</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <section class="wrap hero" aria-labelledby="hero-title">
+          <p class="eyebrow">Kindred v{{version}} · Open source · Self-hosted · MIT licence</p>
+          <h1 id="hero-title">A family tree your whole family shares.</h1>
+          <p class="hero-lead">
+            Keep the tree, stories, photographs, recipes and places in one archive every relative can open.
+            Run it yourself on Docker, Node or Cloudflare, and export your data any time.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://kindred-demo.niklas-heer.workers.dev/" data-count="demo">
+              Open the live demo
+            </a>
+            <a class="btn btn-secondary" href="#explore">Try the sample tree</a>
+            <a class="btn btn-ghost" href="#video">Watch the 55-second video</a>
+          </div>
+          <p class="hero-note">
+            The live demo holds two invented families in read-only mode with a guided tour. No account required.
+          </p>
+        </section>
+
+        <section id="explore" class="wrap explore-section" aria-labelledby="explore-title">
+          <div class="section-head">
+            <div>
+              <h2 id="explore-title">Try a small piece of the tree</h2>
+              <p class="section-lead">
+                Click any relative to read their timeline and memories. Switch perspective to see how everyone connects to you, or switch between both fictional demo families.
+              </p>
+            </div>
+            <div class="sample-controls" aria-label="Sample tree controls">
+              <div class="segmented" role="tablist" aria-label="Choose an invented family">
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-modern"
+                  class="seg-btn"
+                  data-family="modern"
+                  aria-selected="true"
+                  aria-controls="tree-stage"
+                >
+                  Lindqvist-Ashworth
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-realm"
+                  class="seg-btn"
+                  data-family="realm"
+                  aria-selected="false"
+                  aria-controls="tree-stage"
+                >
+                  Realm of Aurelmarch
+                </button>
+              </div>
+              <div class="control-row">
+                <div class="pill-group" role="group" aria-label="Tree lens">
+                  <button type="button" class="pill-btn" data-lens="all" aria-pressed="true">All</button>
+                  <button type="button" class="pill-btn" data-lens="direct" aria-pressed="false">Direct line</button>
+                  <button type="button" class="pill-btn" data-lens="focus" aria-pressed="false" id="lens-focus-btn">Living</button>
+                </div>
+                <div class="pill-group" role="group" aria-label="Sample theme">
+                  <button type="button" class="pill-btn" data-sample-theme="codex" aria-pressed="true">Codex</button>
+                  <button type="button" class="pill-btn" data-sample-theme="paper" aria-pressed="false">Paper</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sample-frame" id="sample-frame" data-sample-theme="codex">
+            <div class="sample-bar">
+              <div class="sample-bar-title">
+                <span class="sample-crest" id="sample-crest" aria-hidden="true"></span>
+                <div>
+                  <p class="sample-family-name" id="sample-family-name">The Lindqvist-Ashworth Family</p>
+                  <p class="sample-family-sub" id="sample-family-sub">Fictional sample · 3 generations of 6 in the live demo</p>
+                </div>
+              </div>
+              <div class="perspective-readout">
+                <span class="perspective-label">Viewing as</span>
+                <strong id="perspective-name">Kerstin Sjöberg</strong>
+              </div>
+            </div>
+
+            <div class="sample-grid">
+              <div
+                class="tree-stage"
+                id="tree-stage"
+                role="tabpanel"
+                aria-labelledby="tab-modern"
+              >
+                <svg class="tree-lines" id="tree-lines" aria-hidden="true"></svg>
+                <div class="tree-rows" id="tree-rows"></div>
+                <noscript>
+                  <figure class="noscript-tree">
+                    <img
+                      src="/images/tree.webp"
+                      alt="The Dynasty view of an invented medieval realm in Kindred: generations of portrait cards under house shields, a minimap of the tree, and the person panel beside it."
+                      width="2880"
+                      height="1800"
+                    />
+                    <figcaption>
+                      Turn on JavaScript to explore the interactive sample here, or open the full live demo directly.
+                    </figcaption>
+                  </figure>
+                </noscript>
+              </div>
+
+              <aside class="inspector" aria-labelledby="inspector-name">
+                <div class="inspector-top">
+                  <div class="inspector-portrait" id="inspector-portrait" aria-hidden="true"></div>
+                  <div class="inspector-identity">
+                    <div class="inspector-house" id="inspector-house"></div>
+                    <h3 id="inspector-name">Kerstin Sjöberg</h3>
+                    <p class="inspector-years" id="inspector-years">b. 1986 · Gothenburg</p>
+                    <p class="inspector-role" id="inspector-role">Carpenter</p>
+                  </div>
+                </div>
+
+                <div class="kinship-banner">
+                  <div>
+                    <p class="kinship-rel" id="kinship-rel">This is you</p>
+                    <p class="kinship-path" id="kinship-path">Every card in the tree shows how they relate to Kerstin.</p>
+                  </div>
+                  <button type="button" class="btn-mini" id="set-perspective" hidden>
+                    See tree as Kerstin
+                  </button>
+                </div>
+
+                <div class="inspector-tabs" role="tablist" aria-label="Person details">
+                  <button type="button" role="tab" id="itab-overview" class="itab" data-itab="overview" aria-selected="true" aria-controls="inspector-panel">Overview</button>
+                  <button type="button" role="tab" id="itab-life" class="itab" data-itab="life" aria-selected="false" aria-controls="inspector-panel">Life</button>
+                  <button type="button" role="tab" id="itab-memories" class="itab" data-itab="memories" aria-selected="false" aria-controls="inspector-panel">Memories</button>
+                </div>
+
+                <div class="inspector-panel" id="inspector-panel" role="tabpanel" aria-labelledby="itab-overview"></div>
+              </aside>
+            </div>
+
+            <div class="sample-footer">
+              <p class="sample-status" id="sample-status" role="status">
+                Sample data only. Select another relative or switch families to compare both demo trees.
+              </p>
+              <a class="btn btn-primary btn-sm" href="https://kindred-demo.niklas-heer.workers.dev/" data-count="demo">
+                Open full demo (300+ people)
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section id="video" class="spotlight" aria-labelledby="video-title">
+          <div class="wrap video-grid">
+            <a class="video-poster" href="https://youtu.be/UoeDqWzIjes" data-count="video">
+              <img
+                src="/images/video.webp"
+                alt="Video preview for Kindred showing the daily family quiz and an invented family tree."
+                width="1536"
+                height="864"
+                loading="lazy"
+              />
+              <span class="video-pill">Watch on YouTube</span>
+            </a>
+            <div class="video-copy">
+              <p class="kicker">55-second walkthrough</p>
+              <h2 id="video-title">See the full app in under a minute</h2>
+              <p>
+                Walk through the tree, the shared Today home page, the question of the week, the daily quiz, the Atlas map replay and the weekly Campaign on the two invented families.
+              </p>
+              <div class="inline-actions">
+                <a class="btn btn-primary" href="https://youtu.be/UoeDqWzIjes" data-count="video">Watch the video</a>
+                <a class="btn btn-outline-light" href="https://kindred-demo.niklas-heer.workers.dev/" data-count="demo">Open the live demo</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="features" class="wrap features-section" aria-labelledby="features-title">
+          <div class="section-head">
+            <div>
+              <p class="kicker">Why a family comes back</p>
+              <h2 id="features-title">Built to be opened again next week</h2>
+              <p class="section-lead">
+                A static tree gets one look. Kindred gives relatives a calm common room for everyday updates, memories and light games built from the family's own records.
+              </p>
+            </div>
+          </div>
+
+          <div class="feature-pair">
+            <article class="feature-card">
+              <div class="feature-media">
+                <img
+                  src="/images/today.webp"
+                  alt="The Today page of an invented family showing a shared feed, answers to the question of the week, and a completed daily quiz."
+                  width="2880"
+                  height="3400"
+                  loading="lazy"
+                />
+              </div>
+              <div class="feature-body">
+                <h3>Today: feed, weekly question and daily quiz</h3>
+                <p>
+                  Share short updates, photos and birthdays in one stream. Answer one prompt each week ("What did the kitchen of your childhood look like?") and save it to the Chronicle, or test yourself on one daily question drawn from the family's records.
+                </p>
+              </div>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-media">
+                <img
+                  src="/images/campaign.webp"
+                  alt="The Campaign map for the invented Lindqvist house showing territories, heraldic shields, and turn orders."
+                  width="2880"
+                  height="2170"
+                  loading="lazy"
+                />
+              </div>
+              <div class="feature-body">
+                <h3>The Campaign and photo tagging</h3>
+                <p>
+                  Stewards can switch on an optional 12-turn strategy game played as your family's houses on a fresh invented continent each week. Untagged photographs turn into a two-minute "Who is this?" game where anyone can suggest a name.
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="research-band" aria-labelledby="research-title">
+          <div class="wrap">
+            <div class="section-head">
+              <div>
+                <p class="kicker">For family historians</p>
+                <h2 id="research-title">Serious records, portraits, maps and print</h2>
+                <p class="section-lead">
+                  Behind the friendly front page sits a careful genealogy archive with cited sources, full change history, drawn portraits, recipes, heraldic houses and print-ready family books.
+                </p>
+              </div>
+            </div>
+
+            <div class="showcase-grid">
+              <article class="showcase-card">
+                <img
+                  src="/images/person.webp"
+                  alt="A person page for Alice Ashworth with a drawn portrait, life timeline, closest relatives, a family memory, and a map of places."
+                  width="2880"
+                  height="1800"
+                  loading="lazy"
+                />
+                <div class="showcase-copy">
+                  <h3>Person pages and cited timelines</h3>
+                  <p>
+                    Record births, schooling, moves, occupations, partnerships and sources in order. Every edit keeps a history so editors can inspect or restore earlier values.
+                  </p>
+                </div>
+              </article>
+
+              <article class="showcase-card">
+                <img
+                  src="/images/editor.webp"
+                  alt="Kindred's portrait editor showing a drawn portrait alongside ready-made looks across eras."
+                  width="2880"
+                  height="1800"
+                  loading="lazy"
+                />
+                <div class="showcase-copy">
+                  <h3>Drawn portraits for every relative</h3>
+                  <p>
+                    Give ancestors without photographs a recognizable face using the built-in character editor, complete with clothing, headwear and era-appropriate presets.
+                  </p>
+                </div>
+              </article>
+
+              <article class="showcase-card">
+                <img
+                  src="/images/atlas.webp"
+                  alt="The Atlas view plotting birthplaces across Europe for the invented Lindqvist-Ashworth family with a year slider."
+                  width="2880"
+                  height="1800"
+                  loading="lazy"
+                />
+                <div class="showcase-copy">
+                  <h3>The Atlas and Cookbook</h3>
+                  <p>
+                    Replay where generations were born, married and moved over the years on an interactive map, and keep heirloom family recipes scaled and printable in the Cookbook.
+                  </p>
+                </div>
+              </article>
+
+              <article class="showcase-card">
+                <img
+                  src="/images/book.webp"
+                  alt="Print preview of a family book page for Olof Sjöberg with house shield, portrait, timeline and a recipe note."
+                  width="2880"
+                  height="2420"
+                  loading="lazy"
+                />
+                <div class="showcase-copy">
+                  <h3>Heraldry and printable family books</h3>
+                  <p>
+                    Design house shields with explained heraldic choices, then print ancestor charts, descendant charts or a complete A4 or Letter family book straight from your browser.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="self-host" class="wrap hosting-section" aria-labelledby="hosting-title">
+          <div class="section-head">
+            <div>
+              <p class="kicker">Privacy and ownership</p>
+              <h2 id="hosting-title">Your family's records stay under your roof</h2>
+              <p class="section-lead">
+                Kindred is MIT-licensed open source software with no telemetry or analytics in the app. Each family lives in its own SQLite, D1 or Durable Object database.
+              </p>
+            </div>
+          </div>
+
+          <div class="pillars-grid">
+            <div class="pillar">
+              <h3>Passkeys and granular privacy</h3>
+              <p>
+                Sign in with passkeys by default, or enable passwords with two-step codes, email sign-in codes, OpenID Connect or Cloudflare Access. Four roles and three field visibility levels control who sees what.
+              </p>
+            </div>
+            <div class="pillar">
+              <h3>Safe read-only share links</h3>
+              <p>
+                Invite relatives who do not want an account yet with a password-protected share link. Living people appear by name, face and tree position only until a steward grants full access.
+              </p>
+            </div>
+            <div class="pillar">
+              <h3>Eleven languages and three themes</h3>
+              <p>
+                Speaks English, German, Afrikaans, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese, Japanese and Simplified Chinese, including kinship words, in Codex, Paper and Night themes.
+              </p>
+            </div>
+            <div class="pillar">
+              <h3>Export any time, AI strictly optional</h3>
+              <p>
+                Export people, events, sources and attachments as GEDCOM 5.5.1 or a Markdown archive. AI features stay completely off until a steward adds a key and sets a monthly budget.
+              </p>
+            </div>
+          </div>
+
+          <div class="deploy-grid">
+            <div class="deploy-card deploy-card-featured">
+              <h3>Try the live demo first</h3>
+              <p>
+                Open both invented families right now with the interactive grand tour. Nothing to install and nothing to sign up for.
+              </p>
+              <a class="btn btn-primary" href="https://kindred-demo.niklas-heer.workers.dev/" data-count="demo">
+                Open kindred-demo
+              </a>
+            </div>
+
+            <div class="deploy-card">
+              <h3>Run on Docker or Node</h3>
+              <p>
+                Keep every family in a local SQLite file on your own server or home machine. Built for Node 26 and published as a Docker image.
+              </p>
+              <pre class="cmd" tabindex="0" aria-label="Docker Compose command">git clone https://github.com/niklas-heer/kindred &amp;&amp; cd kindred
+docker compose up -d --build</pre>
+              <a class="text-link" href="https://github.com/niklas-heer/kindred/blob/main/docs/self-host.md" data-count="docs">
+                Read the self-hosting guide
+              </a>
+            </div>
+
+            <div class="deploy-card">
+              <h3>Deploy on Cloudflare</h3>
+              <p>
+                Run serverless on Cloudflare Workers with Durable Objects and R2 storage, with optional EU jurisdiction and automatic encrypted backups.
+              </p>
+              <ul class="doc-links">
+                <li>
+                  <a class="text-link" href="https://github.com/niklas-heer/kindred/blob/main/docs/deploy-cloudflare.md" data-count="docs">
+                    Cloudflare deployment guide
+                  </a>
+                </li>
+                <li>
+                  <a class="text-link" href="https://github.com/niklas-heer/kindred/blob/main/docs/roles-and-privacy.md" data-count="docs">
+                    Roles and privacy guide
+                  </a>
+                </li>
+                <li>
+                  <a class="text-link" href="https://github.com/niklas-heer/kindred/releases/tag/v{{version}}" data-count="github">
+                    Release notes for v{{version}}
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <nav class="footer-nav" aria-label="Footer">
+          <span>Built by <a href="https://nheer.com/">Niklas Heer</a></span>
+          <a href="https://kindred-demo.niklas-heer.workers.dev/" data-count="demo">Live demo</a>
+          <a href="https://github.com/niklas-heer/kindred/tree/main/docs" data-count="docs">Docs</a>
+          <a href="https://github.com/niklas-heer/kindred" data-count="github">GitHub</a>
+          <a href="https://github.com/niklas-heer/kindred/blob/main/LICENSE" data-count="github">MIT licence</a>
+          <a href="https://nheer.io/?v=1">More projects</a>
+          <a href="https://nheer.com/imprint/">Imprint</a>
+        </nav>
+        <p class="footer-privacy">
+          This site keeps daily totals for six actions: page views, interacting with the sample tree, and clicks to the live demo, documentation, GitHub and the video. Each action counts at most once per page load using an empty request with no text or URLs. There are no cookies or visitor IDs, Do Not Track and Global Privacy Control turn counting off, and Kindred itself has no analytics.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

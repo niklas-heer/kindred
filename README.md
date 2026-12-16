@@ -7,7 +7,7 @@
 Kindred is a family tree that a whole family shares, with the stories, photographs and places that go with it. You run it
 yourself, each family lives in its own database, and you can take it with you whenever you like.
 
-**[Try the demo](https://kindred-demo.niklas-heer.workers.dev)**: two invented families, read-only, nothing to sign up for. The demo offers the **grand tour** first: a walk through everything Kindred does, on those families.
+**[Visit the website](https://kindred.nheer.io/)** for an interactive overview, or **[try the live demo](https://kindred-demo.niklas-heer.workers.dev)**: two invented families, read-only, nothing to sign up for. The demo offers the **grand tour** first: a walk through everything Kindred does, on those families.
 
 **[Watch the 55-second film](https://youtu.be/UoeDqWzIjes)** on YouTube: the tree, Today, the question of the week, the daily
 quiz, the Atlas and the Campaign, on the demo's invented families.
@@ -245,7 +245,7 @@ Exports leave some things out, so back up the databases and pictures as well.
 
 ## Documentation
 
-- [Self-hosting](docs/self-host.md) and [deploying on Cloudflare](docs/deploy-cloudflare.md)
+- [Self-hosting](docs/self-host.md), [deploying on Cloudflare](docs/deploy-cloudflare.md) and the [public website](website/README.md)
 - [The AI features](docs/ai.md): what they send, what they cost, and how keys are kept
 - [Roles and privacy](docs/roles-and-privacy.md)
 - [Hosting many families](docs/hosting-many-families.md): the operator, sign-up, policies, statistics, updates, data requests and legal pages
