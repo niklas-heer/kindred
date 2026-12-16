@@ -9,6 +9,9 @@ moving to before you upgrade ([docs/self-host.md](docs/self-host.md), "Upgrading
 
 Changes on `main` since 2.8.0. They are not in a release yet.
 
+### Fixed
+- Dates with three-digit years keep their original precision. For example, `886` stays `886`, `880-08` reads as August 880, and `~886` reads as c. 886 in English.
+
 ## [2.8.0] - 2026-12-13
 
 Source attachments and better GEDCOM 5.5.1 exchange with Gramps. Back up your family database and media before applying tree migration `0040`. See the [release notes](docs/releases/v2.8.0.md).
