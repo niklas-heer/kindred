@@ -49,6 +49,15 @@ test('a chronicle line is one sentence per language, with the parts where each l
   assert.deepEqual(translateParts('de', 'chronicle.line.memory', ['author', 'subject']), [{ slot: 'author' }, ' erinnert sich an ', { slot: 'subject' }]);
 });
 
+test('three-digit years keep their precision and the reader’s wording for approximate dates', () => {
+  assert.deepEqual(['886', '880-08', '880-08-03', '~886', '~880-08'].map(datePrecision), ['year', 'month', 'day', 'about', 'about']);
+  assert.equal(formatDate('886', 'en'), '886');
+  assert.equal(formatDate('880-08', 'en'), 'August 880');
+  assert.equal(formatDate('880-08-03', 'en'), '3 August 880');
+  assert.equal(formatDate('~886', 'en'), 'c. 886');
+  assert.equal(formatDate('~880-08', 'de'), 'ca. August 880');
+});
+
 test('a sentence around a date takes the words for how much of the date is known', () => {
   assert.deepEqual(['1890-05-03', '1890-05', '1890', '~1890', '~1890-05'].map(datePrecision), ['day', 'month', 'year', 'about', 'about']);
   const born = (l: 'de' | 'af', d: string) => translate(l, `feed.value.born_in_${datePrecision(d)}` as Key, { date: formatDate(d, l), place: 'Graz' });

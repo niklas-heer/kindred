@@ -2,6 +2,7 @@
  * The dictionary: every area's English merged with each language's table, the typed key, translate() and the pure
  * formatters. No JSX and no React here, so the node test runner can load it. index.tsx re-exports all of it.
  */
+import { STORED_DATE } from "../dates.ts";
 import { AREAS, PRELOADED, loadTable } from "./catalog.ts";
 import { LANGUAGES, LOCALES, type Locale, type PluralCategory } from "./languages.ts";
 import type { Message, Vars } from "./types.ts";
@@ -237,8 +238,8 @@ export function dateText(value: Date | number, locale: Locale, options: Intl.Dat
 export type DatePrecision = "day" | "month" | "year" | "about";
 export function datePrecision(value: string): DatePrecision {
   if (value.startsWith("~")) return "about";
-  const m = /^\d{4}(-\d{2})?(-\d{2})?$/.exec(value);
-  return !m || m[2] ? "day" : m[1] ? "month" : "year";
+  const m = STORED_DATE.exec(value);
+  return !m || m[4] ? "day" : m[3] ? "month" : "year";
 }
 
 /** Items as one list in the language's own words ("Beach and Lake", "Beach und Lake"); a comma list where Intl has none. */
@@ -256,21 +257,22 @@ export function formatDate(
   options?: Intl.DateTimeFormatOptions,
 ): string {
   if (value == null || value === "") return "";
-  if (typeof value === "string" && /^~?\d{4}(?:-\d{2}){0,2}$/.test(value)) {
-    const [y, m, d] = value.replace(/^~/, "").split("-").map(Number);
+  const stored = typeof value === "string" && STORED_DATE.exec(value);
+  if (stored) {
+    const [, about, year, month, day] = stored;
     const date = new Date(0);
-    date.setUTCFullYear(y, (m || 1) - 1, d || 1);
+    date.setUTCFullYear(Number(year), Number(month || 1) - 1, Number(day || 1));
     // A year alone in the language's own form ("1890", "1890年"): Intl writes a bare year the same in every engine.
-    const text = !m
+    const text = !month
       ? dateText(date, locale, { year: "numeric", timeZone: "UTC" })
       : dateText(date, locale, {
           year: "numeric",
           month: "long",
-          ...(d ? { day: "numeric" as const } : {}),
+          ...(day ? { day: "numeric" as const } : {}),
           ...options,
           timeZone: "UTC",
         });
-    return value.startsWith("~") ? translate(locale, "date.circa", { date: text }) : text;
+    return about ? translate(locale, "date.circa", { date: text }) : text;
   }
   const date = new Date(value);
   return Number.isNaN(date.getTime())

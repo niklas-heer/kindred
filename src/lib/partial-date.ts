@@ -5,7 +5,7 @@
 // the reader's language too. No React here, so the test runner loads it.
 import { formatDate, locales, namesInEveryLanguage, tablesVersion, type Locale } from './i18n/dictionary.ts';
 import { LANGUAGES, type Language } from './i18n/languages.ts';
-import { validDate } from './dates.ts';
+import { STORED_DATE, validDate } from './dates.ts';
 
 /** How much of the date is known: a day, a month of a year, or the year alone. */
 export type Precision = 'day' | 'month' | 'year';
@@ -22,7 +22,6 @@ export interface DateParts {
 /** Why a date is not acceptable as it stands. `incomplete` is a segment still to fill in. */
 export type DateIssue = 'year' | 'month' | 'day' | 'future' | 'before' | 'invalid';
 
-const SHAPE = /^(~?)(\d{3,4})(?:-(\d\d)(?:-(\d\d))?)?$/;
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
 export const emptyParts = (precision: Precision = 'day'): DateParts => ({ about: false, precision, year: '', month: '', day: '' });
@@ -31,7 +30,7 @@ export const emptyParts = (precision: Precision = 'day'): DateParts => ({ about:
 export function partsOf(stored: string, precision: Precision = 'day'): DateParts | null {
   const s = (stored ?? '').trim();
   if (s === '') return emptyParts(precision);
-  const m = SHAPE.exec(s);
+  const m = STORED_DATE.exec(s);
   if (!m) return null;
   const [, about, year, month, day] = m;
   return {
@@ -80,7 +79,7 @@ export function partsIssue(p: DateParts): DateIssue | null {
 /** The earliest and latest day a stored date could be: "1953" is 1953-01-01 to 1953-12-31. Null when not a valid date. */
 export function periodOf(stored: string): { from: string; to: string } | null {
   if (!validDate(stored)) return null;
-  const m = SHAPE.exec(stored.trim());
+  const m = STORED_DATE.exec(stored.trim());
   if (!m) return null;
   const y = m[2].padStart(4, '0');
   if (m[3] === undefined) return { from: `${y}-01-01`, to: `${y}-12-31` };
