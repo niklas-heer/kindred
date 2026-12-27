@@ -76,6 +76,7 @@ export function openingZoom(fitW: number, fitH: number, width: number, height: n
  * the whole tree is in view when that is farther out.
  */
 export function minZoom(fitK: number): number {
+  if (!(fitK > 0)) return 0.04; // a window with no room for the tree
   const shieldsAlone = (MIN_SEAL_PX / NAME_PX.seal) * 0.85;
   return Math.max(Math.min(fitK, 0.04), Math.min(fitK * 0.8, shieldsAlone));
 }

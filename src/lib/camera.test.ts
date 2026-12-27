@@ -90,4 +90,7 @@ test('zooming out stops a little past the whole tree', () => {
   // The largest trees stop at 4 %, unless the whole tree needs more.
   assert.equal(minZoom(0.045), 0.04);
   assert.equal(minZoom(0.03), 0.03);
+  // A window too small to show anything never turns the zoom to nothing.
+  assert.equal(minZoom(0), 0.04);
+  assert.equal(minZoom(-0.1), 0.04);
 });

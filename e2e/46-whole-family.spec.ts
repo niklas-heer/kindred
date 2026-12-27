@@ -78,7 +78,11 @@ test('the whole family shows everyone in the register, on a desktop and on a pho
   await settled(page);
   await expect(view).toHaveAttribute('aria-pressed', 'true');
   expect((await page.locator('.tree-toolbar').boundingBox())!.height).toBeLessThan(60);
+  await checkAxe(page, 'tree (whole family, phone)');
+  // The name of the view is whole on the narrowest phone too.
+  await page.setViewportSize({ width: 320, height: 640 });
+  const label = view.locator('.tb-label');
+  await expect.poll(() => label.evaluate((l) => l.scrollWidth - l.clientWidth)).toBeLessThanOrEqual(0);
   await page.getByRole('button', { name: 'Family', exact: true }).click();
   await expect(page).toHaveURL(/view=family/);
-  await checkAxe(page, 'tree (whole family, phone)');
 });
