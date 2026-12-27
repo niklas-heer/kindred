@@ -47,22 +47,24 @@ function ExchangePage() {
   const context = useQuery({ queryKey: ['exchange-context', tree], queryFn: () => exchangeContext({ data: { tree } }) });
 
   return (
-    <div className="exchange">
-      <PageHeader title={t('exchange.page.title')} subtitle={t('exchange.page.subtitle')} />
-      {context.isPending ? (
-        <Skeleton lines={3} />
-      ) : context.isError ? (
-        <ErrorState title={t('exchange.state.failed')} error={context.error} onRetry={() => context.refetch()} />
-      ) : (
-        <>
-          {context.data.canExport ? <ExportSection tree={tree} /> : <EmptyState title={t('exchange.export.heading')} text={t('exchange.export.text')} />}
-          {context.data.canImport ? (
-            <ImportSection tree={tree} people={context.data.people} />
-          ) : (
-            <Notice>{t('exchange.import.notSteward')}</Notice>
-          )}
-        </>
-      )}
+    <div className="page">
+      <div className="exchange">
+        <PageHeader title={t('exchange.page.title')} subtitle={t('exchange.page.subtitle')} />
+        {context.isPending ? (
+          <Skeleton lines={3} />
+        ) : context.isError ? (
+          <ErrorState title={t('exchange.state.failed')} error={context.error} onRetry={() => context.refetch()} />
+        ) : (
+          <>
+            {context.data.canExport ? <ExportSection tree={tree} /> : <EmptyState title={t('exchange.export.heading')} text={t('exchange.export.text')} />}
+            {context.data.canImport ? (
+              <ImportSection tree={tree} people={context.data.people} />
+            ) : (
+              <Notice>{t('exchange.import.notSteward')}</Notice>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

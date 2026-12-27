@@ -49,3 +49,20 @@ test('preview, import and download keep a nickname, residence and shared notes',
   expect(archive.includes(Buffer.from('_KINDRED_'))).toBe(false);
   expect(archive.includes(Buffer.from('Moved to the old mill.'))).toBe(true);
 });
+
+test('a small window scrolls down to the import button', async ({ page }) => {
+  const tree = await openFamily(page);
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto(`/${tree}/settings/import`);
+  await settled(page);
+  await page.getByLabel('Choose a .ged file').setInputFiles({ name: 'example.ged', mimeType: 'text/plain', buffer: Buffer.from(sample) });
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  const add = page.getByRole('button', { name: 'Add to the family', exact: true });
+  await expect(add).toBeVisible();
+  // Playwright's own click scrolls a clipped box that a reader cannot, so this turns the wheel as a reader would.
+  await page.getByRole('heading', { level: 1 }).evaluate((h) => h.scrollIntoView());
+  await expect(add).not.toBeInViewport();
+  await page.mouse.move(195, 300);
+  await page.mouse.wheel(0, 5000);
+  await expect(add).toBeInViewport();
+});

@@ -10,6 +10,7 @@ moving to before you upgrade ([docs/self-host.md](docs/self-host.md), "Upgrading
 Changes on `main` since 2.8.0. They are not in a release yet.
 
 ### Fixed
+- **Import & export** in the settings scrolls again. On a phone or in a small window, the import controls and **Add to the family** were cut off.
 - Dates with three-digit years keep their original precision. For example, `886` stays `886`, `880-08` reads as August 880, and `~886` reads as c. 886 in English.
 
 ## [2.8.0] - 2026-12-13
