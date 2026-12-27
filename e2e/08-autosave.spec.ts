@@ -217,7 +217,7 @@ test('on the Everyday tab a contact is added in a row and a value is edited wher
   await add.fill('example.org');
   // Leaving the box adds it: there is nothing else to tap.
   await add.blur();
-  await expect(page.getByRole('tabpanel', { name: /^Everyday/ }).getByRole('link', { name: 'example.org' })).toBeVisible();
+  await expect(page.getByRole('tabpanel', { name: /^Everyday/ }).getByRole('link', { name: 'example.org', exact: true })).toBeVisible();
   await expect(add).toHaveValue('');
 
   await page.getByRole('button', { name: 'Edit Website: example.org' }).click();
@@ -226,5 +226,5 @@ test('on the Everyday tab a contact is added in a row and a value is edited wher
   await url.fill('example.com');
   await expect(status(page)).toHaveText('All saved');
   await bar(page).getByRole('button', { name: 'Done' }).click();
-  await expect(page.getByRole('link', { name: 'example.com' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'example.com', exact: true })).toBeVisible();
 });
