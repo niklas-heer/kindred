@@ -18,10 +18,21 @@ const GENERATION = 28;
 
 interface Card { id: string; x: number; again: boolean }
 interface Marriage { union: GUnion; left: number; right: number; lift: number }
-interface Household { cards: Card[]; marriages: Marriage[]; people: string[] }
+interface Household {
+  cards: Card[];
+  marriages: Marriage[];
+  people: string[];
+  /** Where each person's own card stands. */
+  at: Map<string, number>;
+  /** Each person's marriages. */
+  of: Map<string, Marriage[]>;
+}
 
 /** A connector's start: the middle of a marriage line, or one parent's card. `kids` are indexes into the branch's children. */
 interface Fork { x: number; from: string[]; married: boolean; kids: number[]; lane: number }
+
+/** A recorded parent some children's own connector does not start from, such as a step-parent. `offset` is where it meets each card. */
+interface Extra { parent: string; x: number; kids: { kid: number; offset: number }[] }
 
 /** A household with everyone below it. Reaches are relative to `x` = 0, one [left, right] for each generation down. */
 interface Branch {
@@ -31,8 +42,7 @@ interface Branch {
   /** Where each child branch stands. */
   at: number[];
   forks: Fork[];
-  /** A recorded parent the child's own connector does not start from, such as a step-parent. */
-  extra: { parent: string; x: number; kid: number }[];
+  extras: Extra[];
   reach: [number, number][];
 }
 
@@ -42,6 +52,8 @@ const byBirth = (f: Family) => (a: string, b: string) => {
   return (Number.isNaN(x) ? Infinity : x) - (Number.isNaN(y) ? Infinity : y) || 0;
 };
 
+const mapped = <K, V>(m: Map<K, V[]>, k: K): V[] => m.get(k) ?? m.set(k, []).get(k)!;
+
 /**
  * Everyone married to `id`, and to them in turn, as a row of cards. A marriage takes the free end next to one of the
  * two when there is one; else that person is repeated, so every marriage line runs between two neighbours.
@@ -50,87 +62,114 @@ function household(f: Family, id: string): Household {
   let cards: Card[] = [{ id, x: 0, again: false }];
   const marriages: Marriage[] = [];
   const people = [id];
+  const known = new Set(people);
   const seen = new Set<string>();
-  const step = CARD_W + 2 * GAP_X;
+  /** The marriages between the same two people, by their ids. */
+  const couples = new Map<string, Marriage[]>();
   for (let i = 0; i < people.length; i++) {
     const host = people[i];
     for (const u of sortedUnions(f, host)) {
       const partner = u.a === host ? u.b : u.a;
       if (seen.has(u.id) || partner === host || !f.byId.has(partner)) continue;
       seen.add(u.id);
-      const known = people.includes(partner);
-      if (!known) people.push(partner);
+      const again = known.has(partner);
+      if (!again) { known.add(partner); people.push(partner); }
       const first = cards[0], last = cards[cards.length - 1];
-      const beside = marriages.filter((m) => {
-        const pair = cards.filter((c) => c.x === m.left || c.x === m.right).map((c) => c.id);
-        return pair.includes(host) && pair.includes(partner);
-      });
-      if (beside.length) {
+      const couple = mapped(couples, host < partner ? `${host}\n${partner}` : `${partner}\n${host}`);
+      let left: number;
+      if (couple.length) {
         // The same two married again: one more line between the same cards.
-        marriages.push({ union: u, left: beside[0].left, right: beside[0].right, lift: beside.length * REMARRIED_STEP });
+        left = couple[0].left;
       } else if (last.id === host) {
-        cards.push({ id: partner, x: last.x + PAIR_W, again: known });
-        marriages.push({ union: u, left: last.x, right: last.x + PAIR_W, lift: 0 });
+        left = last.x;
+        cards.push({ id: partner, x: left + PAIR_W, again });
       } else if (first.id === host) {
-        cards = [{ id: partner, x: first.x - PAIR_W, again: known }, ...cards];
-        marriages.push({ union: u, left: first.x - PAIR_W, right: first.x, lift: 0 });
+        left = first.x - PAIR_W;
+        cards = [{ id: partner, x: left, again }, ...cards];
       } else {
-        const x = last.x + step;
-        cards.push({ id: host, x, again: true }, { id: partner, x: x + PAIR_W, again: known });
-        marriages.push({ union: u, left: x, right: x + PAIR_W, lift: 0 });
+        left = last.x + CARD_W + 2 * GAP_X;
+        cards.push({ id: host, x: left, again: true }, { id: partner, x: left + PAIR_W, again });
       }
+      const m: Marriage = { union: u, left, right: left + PAIR_W, lift: 0 };
+      couple.push(m);
+      marriages.push(m);
     }
+  }
+  // Lines of the same couple stand above and below the first, all of them on the cards.
+  for (const couple of couples.values()) {
+    const step = Math.min(REMARRIED_STEP, 72 / Math.ceil((couple.length - 1) / 2));
+    couple.forEach((m, k) => (m.lift = k % 2 ? ((k + 1) / 2) * step : k ? (-k / 2) * step : 0));
   }
   const middle = (cards[0].x + cards[cards.length - 1].x) / 2;
-  for (const c of cards) c.x -= middle;
-  for (const m of marriages) { m.left -= middle; m.right -= middle; }
-  return { cards, marriages, people };
+  const at = new Map<string, number>();
+  const of = new Map<string, Marriage[]>();
+  for (const c of cards) { c.x -= middle; if (!c.again) at.set(c.id, c.x); }
+  for (const m of marriages) {
+    m.left -= middle;
+    m.right -= middle;
+    mapped(of, m.union.a).push(m);
+    mapped(of, m.union.b).push(m);
+  }
+  return { cards, marriages, people, at, of };
 }
 
-/** The card a person has in their household. */
-const cardOf = (h: Household, id: string) => h.cards.find((c) => c.id === id && !c.again) ?? h.cards.find((c) => c.id === id)!;
+/** Where the person a branch is about stands in it. */
+const headX = (b: Branch) => b.home.at.get(b.id)!;
 
-function branch(f: Family, id: string, drawn: Set<string>): Branch {
-  if (drawn.has(id)) {
-    const home: Household = { cards: [{ id, x: 0, again: true }], marriages: [], people: [id] };
-    return { id, home, kids: [], at: [], forks: [], extra: [], reach: [[-CARD_W / 2, CARD_W / 2]] };
-  }
+/** A person drawn elsewhere: one card, with nobody below it. */
+const repeat = (id: string): Branch => ({
+  id, home: { cards: [{ id, x: 0, again: true }], marriages: [], people: [id], at: new Map([[id, 0]]), of: new Map() }, kids: [], at: [], forks: [], extras: [], reach: [[-CARD_W / 2, CARD_W / 2]],
+});
+
+/** A household and where each of its children hangs from; the children themselves come after. */
+function rooted(f: Family, id: string): { b: Branch; kids: string[] } {
   const home = household(f, id);
-  for (const p of home.people) drawn.add(p);
   const members = new Set(home.people);
+  // How far a link is from a certain, biological one: a child hangs from the parents it is closest to.
+  const isStep = (child: string, p: string) => f.linkKind.get(`${child}>${p}`) === 'step';
+  const far = (child: string, p: string) => (isStep(child, p) ? 4 : f.linkKind.has(`${child}>${p}`) ? 2 : 0) + (f.disputed.has(`${child}>${p}`) ? 1 : 0);
 
-  // Where each child hangs: from its parents' marriage, else from one parent's own card.
-  const forks: Fork[] = [];
-  const homes = new Map<string, { fork: Fork; rest: string[] }>();
+  const forks = new Map<string, Fork>();
+  const hung = new Map<Fork, { child: string; rest: string[] }[]>();
   for (const child of [...new Set(home.people.flatMap((p) => children(f, p)))].sort(byBirth(f))) {
-    const step = (p: string) => (f.linkKind.get(`${child}>${p}`) === 'step' ? 1 : 0);
-    const own = parents(f, child).filter((p) => members.has(p)).sort((a, b) => step(a) - step(b));
-    const couple = home.marriages
+    const own = parents(f, child).filter((p) => members.has(p)).sort((a, b) => far(child, a) - far(child, b));
+    const distance = (m: Marriage) => far(child, m.union.a) + far(child, m.union.b);
+    const couple = own.flatMap((p) => home.of.get(p) ?? [])
       .filter((m) => own.includes(m.union.a) && own.includes(m.union.b))
-      .sort((a, b) => step(a.union.a) + step(a.union.b) - step(b.union.a) - step(b.union.b))[0];
-    // A step-parent's marriage is not where a child of one parent was born.
-    const married = !!couple && (step(couple.union.a) + step(couple.union.b) === 0 || own.every((p) => step(p)));
-    const from = married ? [couple.union.a, couple.union.b] : [own[0]];
-    const x = married ? (couple.left + couple.right) / 2 : cardOf(home, own[0]).x;
-    let fork = forks.find((k) => k.x === x && k.married === married);
-    if (!fork) forks.push((fork = { x, from, married, kids: [], lane: 0 }));
-    homes.set(child, { fork, rest: own.filter((p) => !from.includes(p)) });
-  }
-  forks.sort((a, b) => a.x - b.x);
-
-  const kids: Branch[] = [];
-  const extra: Branch['extra'] = [];
-  for (const fork of forks) {
-    for (const [child, h] of homes) {
-      if (h.fork !== fork) continue;
-      fork.kids.push(kids.length);
-      for (const p of h.rest) extra.push({ parent: p, x: cardOf(home, p).x, kid: kids.length });
-      kids.push(branch(f, child, drawn));
-    }
+      .sort((a, b) => distance(a) - distance(b))[0];
+    const pair = couple ? [couple.union.a, couple.union.b] : [];
+    const farthest = Math.max(...pair.map((p) => far(child, p)));
+    // Not from a step-parent's marriage when the child is one parent's, nor past a closer parent outside the marriage.
+    const married = !!couple && (own.every((p) => isStep(child, p)) || !pair.some((p) => isStep(child, p)))
+      && own.every((p) => pair.includes(p) || far(child, p) >= farthest);
+    const from = married ? pair : [own[0]];
+    const x = married ? (couple.left + couple.right) / 2 : home.at.get(own[0])!;
+    const key = `${married}:${x}`;
+    let fork = forks.get(key);
+    if (!fork) forks.set(key, (fork = { x, from, married, kids: [], lane: 0 }));
+    mapped(hung, fork).push({ child, rest: own.filter((p) => !from.includes(p)) });
   }
 
-  // Side by side, each as close to the ones before it as their outlines allow.
-  const at: number[] = [];
+  const b: Branch = { id, home, kids: [], at: [], forks: [...forks.values()].sort((p, q) => p.x - q.x), extras: [], reach: [] };
+  const kids: string[] = [];
+  const extras = new Map<string, Extra>();
+  for (const fork of b.forks) for (const { child, rest } of hung.get(fork)!) {
+    fork.kids.push(kids.length);
+    rest.forEach((p, i) => {
+      let e = extras.get(p);
+      if (!e) extras.set(p, (e = { parent: p, x: home.at.get(p)!, kids: [] }));
+      // Beside the child's own line, and beside each other: right, left, further right.
+      e.kids.push({ kid: kids.length, offset: (i % 2 ? -1 : 1) * 14 * (1 + (i >> 1)) });
+    });
+    kids.push(child);
+  }
+  b.extras = [...extras.values()];
+  return { b, kids };
+}
+
+/** Stands the children of a branch side by side, each as close to the ones before it as their outlines allow. */
+function pack(b: Branch) {
+  const { kids, forks, home, at } = b;
   const below: [number, number][] = [];
   kids.forEach((k, i) => {
     let x = 0;
@@ -140,36 +179,61 @@ function branch(f: Family, id: string, drawn: Set<string>): Branch {
     }
     at.push(x);
     k.reach.forEach(([l, r], d) => (below[d] = below[d] ? [Math.min(below[d][0], x + l), Math.max(below[d][1], x + r)] : [x + l, x + r]));
+    // Only the outline of the whole branch is needed from here on.
+    k.reach = [];
   });
   if (kids.length) {
     // The children stand under the places they hang from: the middle of the one under the middle of the other.
-    const xs = kids.map((k, i) => at[i] + cardOf(k.home, k.id).x);
-    const shift = (forks[0].x + forks[forks.length - 1].x) / 2 - (Math.min(...xs) + Math.max(...xs)) / 2;
+    const xs = kids.map((k, i) => at[i] + headX(k));
+    const shift = (forks[0].x + forks[forks.length - 1].x) / 2 - (xs[0] + xs[xs.length - 1]) / 2;
     at.forEach((x, i) => (at[i] = x + shift));
     below.forEach((r) => { r[0] += shift; r[1] += shift; });
     // The connectors' bars run over the children's row: keep the neighbours clear of them too.
-    const starts = [...forks.map((k) => k.x), ...extra.map((e) => e.x)];
+    const starts = [...forks.map((k) => k.x), ...b.extras.map((e) => e.x)];
     below[0] = [Math.min(below[0][0], ...starts), Math.max(below[0][1], ...starts)];
   }
-  lanes(forks, (k) => at[k] + cardOf(kids[k].home, kids[k].id).x);
+  lanes(forks, (k) => at[k] + headX(kids[k]));
   const edge = home.cards[home.cards.length - 1].x + CARD_W / 2;
-  return { id, home, kids, at, forks, extra, reach: [[-edge, edge], ...below] };
+  b.reach = [[-edge, edge], ...below];
+}
+
+/** Everyone below `id` who is not drawn yet, deepest first in the order they are met. Without recursion: a record can be any depth. */
+function branch(f: Family, id: string, drawn: Set<string>): Branch {
+  const start = (who: string) => {
+    const r = rooted(f, who);
+    for (const p of r.b.home.people) drawn.add(p);
+    return r;
+  };
+  const root = start(id);
+  const open = [root];
+  while (open.length) {
+    const { b, kids } = open[open.length - 1];
+    const next = kids[b.kids.length];
+    if (next === undefined) {
+      pack(b);
+      open.pop();
+    } else if (drawn.has(next)) {
+      b.kids.push(repeat(next));
+    } else {
+      const child = start(next);
+      b.kids.push(child.b);
+      open.push(child);
+    }
+  }
+  return root.b;
 }
 
 /**
  * The height of each connector's bar, so that no connector runs through another. Connectors start and end in the same
  * order from left to right, so two can only meet where one reaches past the start of the other: that one runs lower.
+ * One that reaches right is never reached past from the right itself, so each direction is settled in one pass.
  */
 function lanes(forks: Fork[], x: (kid: number) => number) {
-  const span = forks.map((k) => [Math.min(...k.kids.map(x)), Math.max(...k.kids.map(x))]);
-  for (let round = 0; round < forks.length; round++) {
-    let moved = false;
-    for (let i = 0; i < forks.length; i++) for (let j = i + 1; j < forks.length; j++) {
-      const [low, high] = span[i][1] >= forks[j].x ? [forks[i], forks[j]] : span[j][0] <= forks[i].x ? [forks[j], forks[i]] : [];
-      if (low && high && low.lane <= high.lane) { low.lane = high.lane + 1; moved = true; }
-    }
-    if (!moved) break;
-  }
+  const span = forks.map((k) => [x(k.kids[0]), x(k.kids[k.kids.length - 1])]);
+  const right = forks.map(() => 0), left = forks.map(() => 0);
+  for (let i = forks.length - 1; i >= 0; i--) for (let j = i + 1; j < forks.length && forks[j].x <= span[i][1]; j++) right[i] = Math.max(right[i], right[j] + 1);
+  for (let i = 0; i < forks.length; i++) for (let j = i - 1; j >= 0 && forks[j].x >= span[i][0]; j--) left[i] = Math.max(left[i], left[j] + 1);
+  forks.forEach((k, i) => (k.lane = Math.max(right[i], left[i])));
 }
 
 interface Block { nodes: LNode[]; edges: LEdge[]; reach: Map<number, [number, number]> }
@@ -181,48 +245,77 @@ function draw(f: Family, root: Branch): Block {
   const reach = new Map<number, [number, number]>();
   root.reach.forEach((r, d) => reach.set(d, [r[0], r[1]]));
   const unsure = (child: string, p: string) => f.disputed.has(`${child}>${p}`) || f.linkKind.has(`${child}>${p}`);
-  const walk = (b: Branch, x: number, row: number, path: string) => {
+  const open: { b: Branch; x: number; row: number; above: string }[] = [{ b: root, x: 0, row: 0, above: '' }];
+  while (open.length) {
+    const { b, x, row, above } = open.pop()!;
     const y = row * ROW_H;
-    const key = `${path}/${b.id}`;
+    // A household is drawn once, so its first person names it; someone drawn elsewhere is named by the household above.
+    const key = b.home.cards[0].again && b.home.cards.length === 1 ? `${above}/${b.id}` : `whole:${b.id}`;
     b.home.cards.forEach((c, i) => nodes.push({
       key: c.again ? `${key}:again:${i}` : `whole:${c.id}`, id: c.id, x: x + c.x, y, row, role: c.again ? 'dup' : c.id === b.id ? 'main' : 'partner',
     }));
     for (const m of b.home.marriages) edges.push(marriageEdge(key, m.union, x + m.left, x + m.right, y, [m.union.a, m.union.b], m.lift));
-    const kid = (i: number) => ({ id: b.kids[i].id, x: x + b.at[i] + cardOf(b.kids[i].home, b.kids[i].id).x });
-    const deepest = Math.max(0, ...b.forks.map((k) => k.lane)) + (b.extra.length ? 1 : 0);
+    const kid = (i: number) => ({ id: b.kids[i].id, x: x + b.at[i] + headX(b.kids[i]) });
+    // One height for each connector, the ones to further parents lowest.
+    const top = b.forks.reduce((n, k) => Math.max(n, k.lane), 0);
+    const deepest = top + b.extras.length;
     const lane = (n: number) => y + CARD_H + 60 + (deepest ? (n - deepest / 2) * Math.min(24, 72 / deepest) : 0);
     b.forks.forEach((fork, i) => {
       const from = x + fork.x, bar = lane(fork.lane);
       const all = fork.kids.map(kid);
-      const xs = [from, ...all.map((k) => k.x)];
       const sure = all.filter((k) => !fork.from.some((p) => unsure(k.id, p)));
       edges.push({
         key: `${key}:fork:${i}`,
         kind: 'line',
-        d: `M${from},${y + (fork.married ? CARD_H * 0.42 : CARD_H)}V${bar}M${Math.min(...xs)},${bar}H${Math.max(...xs)}` + sure.map((k) => `M${k.x},${bar}V${y + ROW_H}`).join(''),
+        d: `M${from},${y + (fork.married ? CARD_H * 0.42 : CARD_H)}V${bar}M${Math.min(from, all[0].x)},${bar}H${Math.max(from, all[all.length - 1].x)}` + sure.map((k) => `M${k.x},${bar}V${y + ROW_H}`).join(''),
         ids: [...fork.from, ...all.map((k) => k.id)],
       });
       for (const k of all) if (!sure.includes(k)) edges.push({ key: `${key}:fork:${i}:${k.id}`, kind: 'line', dashed: true, d: `M${k.x},${bar}V${y + ROW_H}`, ids: [...fork.from, k.id] });
     });
-    b.extra.forEach((e, i) => {
-      const k = kid(e.kid);
-      edges.push({ key: `${key}:extra:${i}`, kind: 'line', dashed: true, d: `M${x + e.x},${y + CARD_H}V${lane(deepest)}H${k.x + 14}V${y + ROW_H}`, ids: [e.parent, k.id] });
+    // A line from a further parent's card leaves it where nothing else comes down.
+    const used = [...b.kids.map((_, i) => kid(i).x), ...b.extras.flatMap((e) => e.kids.map((k) => kid(k.kid).x + k.offset)), ...b.forks.filter((k) => k.married).map((k) => x + k.x)];
+    b.extras.forEach((e, i) => {
+      const from = x + e.x + ([0, 1, -1, 2, -2, 3, -3].map((n) => n * 18).find((o) => used.every((u) => Math.abs(u - x - e.x - o) > 4)) ?? 0);
+      for (const { kid: n, offset } of e.kids) {
+        const k = kid(n);
+        edges.push({
+          key: `${key}:extra:${e.parent}:${k.id}`, kind: 'line', dashed: unsure(k.id, e.parent),
+          d: `M${from},${y + CARD_H}V${lane(top + 1 + i)}H${k.x + offset}V${y + ROW_H}`, ids: [e.parent, k.id],
+        });
+      }
     });
-    b.kids.forEach((k, i) => walk(k, x + b.at[i], row + 1, key));
-  };
-  walk(root, 0, 0, '');
+    for (let i = b.kids.length - 1; i >= 0; i--) open.push({ b: b.kids[i], x: x + b.at[i], row: row + 1, above: key });
+  }
   return { nodes, edges, reach };
 }
 
+/** A gap narrower than this holds no card with room on both sides. */
+const NO_ROOM = CARD_W + 2 * GAP_X;
+
 /** What stands where, generation by generation, so that something new can take the nearest free place. */
 class Ground {
+  /** For each row, what is taken from left to right, with gaps too narrow for anyone counted as taken. */
   taken = new Map<number, [number, number][]>();
+
+  /** The place in a row of the first stretch that ends right of `x`. */
+  private after(row: [number, number][], x: number): number {
+    let lo = 0, hi = row.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (row[mid][1] > x) hi = mid;
+      else lo = mid + 1;
+    }
+    return lo;
+  }
 
   add(block: Block, x: number, row: number) {
     for (const [d, [l, r]] of block.reach) {
-      const at = this.taken.get(row + d);
-      if (at) at.push([l + x, r + x]);
-      else this.taken.set(row + d, [[l + x, r + x]]);
+      const at = mapped(this.taken, row + d);
+      const from = this.after(at, l + x - NO_ROOM);
+      let to = from;
+      const all: [number, number] = [l + x, r + x];
+      for (; to < at.length && at[to][0] < r + x + NO_ROOM; to++) { all[0] = Math.min(all[0], at[to][0]); all[1] = Math.max(all[1], at[to][1]); }
+      at.splice(from, to - from, all);
     }
   }
 
@@ -232,10 +325,17 @@ class Ground {
       let x = want;
       for (let moved = true; moved;) {
         moved = false;
-        for (const [d, [l, r]] of block.reach) for (const [tl, tr] of this.taken.get(row + d) ?? []) {
-          if (l + x >= tr + gap - 0.01 || r + x <= tl - gap + 0.01) continue;
-          x = dir > 0 ? tr + gap - l : tl - gap - r;
-          moved = true;
+        for (const [d, [l, r]] of block.reach) {
+          const at = this.taken.get(row + d);
+          if (!at) continue;
+          for (;;) {
+            // Coming from the left the first stretch in the way, from the right the last.
+            let i = this.after(at, l + x - gap + 0.01);
+            if (dir < 0) while (i + 1 < at.length && at[i + 1][0] < r + x + gap - 0.01) i++;
+            if (i >= at.length || at[i][0] >= r + x + gap - 0.01) break;
+            x = dir > 0 ? at[i][1] + gap - l : at[i][0] - gap - r;
+            moved = true;
+          }
         }
       }
       return x;
@@ -263,10 +363,10 @@ const moved = (path: string, dx: number, dy: number) =>
     mx !== undefined ? `M${+mx + dx},${+my + dy}` : h !== undefined ? `H${+h + dx}` : `V${+v + dy}`);
 
 /** Puts a drawn block at a place on the canvas. */
-function put(into: { nodes: LNode[]; edges: LEdge[] }, b: Block, dx: number, row: number, tag: string) {
+function put(into: { nodes: LNode[]; edges: LEdge[] }, b: Block, dx: number, row: number) {
   const dy = row * ROW_H;
-  for (const n of b.nodes) into.nodes.push({ ...n, key: n.role === 'dup' ? `${tag}${n.key}` : n.key, x: n.x + dx, y: n.y + dy, row: n.row + row });
-  for (const e of b.edges) into.edges.push({ ...e, key: `${tag}${e.key}`, d: moved(e.d, dx, dy), label: e.label && { ...e.label, x: e.label.x + dx, y: e.label.y + dy } });
+  for (const n of b.nodes) into.nodes.push({ ...n, x: n.x + dx, y: n.y + dy, row: n.row + row });
+  for (const e of b.edges) into.edges.push({ ...e, d: moved(e.d, dx, dy), label: e.label && { ...e.label, x: e.label.x + dx, y: e.label.y + dy } });
 }
 
 /** The people linked to each other by birth or marriage, the largest family first. */
@@ -287,7 +387,7 @@ function families(f: Family): string[][] {
 }
 
 /** One family: its largest branch, then every branch someone in it came from, as near to them as there is room. */
-function drawFamily(f: Family, people: string[], tag: string): Block & { first: string } {
+function drawFamily(f: Family, people: string[]): Block & { first: string } {
   const below = new Map<string, number>();
   const descendants = (id: string) => {
     let n = below.get(id);
@@ -316,7 +416,7 @@ function drawFamily(f: Family, people: string[], tag: string): Block & { first: 
     const x = here && there ? ground.free(b, there.x - here.x, row, BRANCH_GAP) : 0;
     ground.add(b, x, row);
     const from = out.nodes.length;
-    put(out, b, x, row, `${tag}${start}`);
+    put(out, b, x, row);
     for (const n of out.nodes.slice(from)) if (n.role !== 'dup') real.set(n.id, n);
   };
   add(first);
@@ -356,12 +456,12 @@ export function wholeLayout(f: Family): Layout {
   const depth = Math.max(1, Math.ceil(Math.sqrt(loose / 4)));
   let next = 0;
   groups.forEach((people, i) => {
-    const b = drawFamily(f, people, `${i}:`);
+    const b = drawFamily(f, people);
     const rows = [...b.reach.keys()];
     const [top, bottom] = [Math.min(...rows), Math.max(...rows)];
     if (!i) {
       first = b.first;
-      put(out, b, 0, 0, '');
+      put(out, b, 0, 0);
       ground.add(b, 0, 0);
       year = firstYear(f, b.nodes);
       start = ground.edge() + FAMILY_GAP;
@@ -378,7 +478,7 @@ export function wholeLayout(f: Family): Layout {
       row = from - top + (span > 0 ? next++ % span : 0);
     }
     const x = ground.free(b, start - Math.min(...[...b.reach.values()].map((r) => r[0])), row, people.length > 1 ? FAMILY_GAP : GAP_X, true);
-    put(out, b, x, row, '');
+    put(out, b, x, row);
     ground.add(b, x, row);
     year ??= firstYear(f, b.nodes, row);
   });

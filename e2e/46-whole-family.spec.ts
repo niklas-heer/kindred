@@ -22,7 +22,8 @@ test('the whole family shows everyone in the register, on a desktop and on a pho
 
   await page.goto(`/${tree}/people`);
   await settled(page);
-  const listed = await page.locator('.reg-name a').count();
+  // The register's own total: its table holds only the rows on the screen.
+  const listed = Number(/(\d+) people/.exec(await page.locator('main').innerText())![1]);
   expect(listed).toBeGreaterThan(people.length);
 
   await page.goto(`/${tree}`);
@@ -33,16 +34,43 @@ test('the whole family shows everyone in the register, on a desktop and on a pho
   await expect(view).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('f');
   const cards = page.locator('.world [data-person]');
-  await expect.poll(async () => new Set(await cards.evaluateAll((all) => all.map((c) => (c as HTMLElement).dataset.person))).size).toBe(listed);
+  // Everyone is inside the canvas, not only drawn just past its edge.
+  const onScreen = () => cards.evaluateAll((all) => {
+    const c = document.querySelector('.canvas')!.getBoundingClientRect();
+    return new Set(all.filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left >= c.left - 1 && r.right <= c.right + 1 && r.top >= c.top - 1 && r.bottom <= c.bottom + 1;
+    }).map((el) => (el as HTMLElement).dataset.person)).size;
+  });
+  await expect.poll(onScreen).toBe(listed);
   await expect(page.locator('.minimap')).toContainText(`${listed} people`);
   await checkAxe(page, 'tree (whole family)');
 
-  // Selecting someone shows them and leaves everyone where they are.
+  // Selecting someone in view shows them and moves nothing: neither the camera nor the cards.
+  const world = page.locator('.world');
+  const camera = () => world.evaluate((w) => (w as HTMLElement).style.transform);
   const places = () => page.locator('.world .slot').evaluateAll((all) => all.map((c) => (c as HTMLElement).style.transform).sort());
-  const before = await places();
-  await cards.last().click();
+  const [cam, before] = [await camera(), await places()];
+  const quill = page.locator('.world [data-person]').filter({ hasText: 'Quill' });
+  await quill.click();
   await expect(page).toHaveURL(/sel=/);
+  await expect(page.locator('.panel, .sheet').filter({ hasText: 'Quill' }).first()).toBeVisible();
+  expect(await camera()).toBe(cam);
   expect(await places()).toEqual(before);
+
+  // Centring on someone goes to them, and Back returns to where the reader was.
+  await page.goto(`/${tree}?view=whole`);
+  await settled(page);
+  const start = page.locator('.world .slot.is-focus [data-person]');
+  const first = await start.getAttribute('data-person');
+  await page.keyboard.press('f');
+  await quill.dblclick();
+  await expect(page).toHaveURL(/focus=/);
+  for (let i = 0; i < 6; i++) await page.keyboard.press('=');
+  await page.goBack();
+  if ((await start.getAttribute('data-person')) !== first) await page.goBack();
+  await expect(start).toHaveAttribute('data-person', first!);
+  await expect(start).toBeInViewport({ ratio: 1 });
 
   // The view is remembered, and on a phone the toolbar stays one row.
   await page.setViewportSize({ width: 390, height: 844 });

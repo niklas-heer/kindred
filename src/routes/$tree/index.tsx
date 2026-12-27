@@ -182,7 +182,7 @@ function TreePage() {
   const prevFocus = useRef(focus);
   useEffect(() => {
     const changed = prevFocus.current !== focus;
-    const target = panTo.current ?? (changed && view !== 'dynasty' && view !== 'whole' ? focus : null);
+    const target = panTo.current ?? (changed && view !== 'dynasty' ? focus : null);
     const quiet = panQuiet.current;
     prevFocus.current = focus;
     panTo.current = null;

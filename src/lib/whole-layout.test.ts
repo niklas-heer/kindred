@@ -64,6 +64,19 @@ function assertWhole(f: Family, l: Layout, label = '') {
     const over = x0 < n.x + CARD_W / 2 - 1 && x1 > n.x - CARD_W / 2 + 1 && y0 < n.y + CARD_H - 1 && y1 > n.y + 1;
     assert.ok(!over, `${label}: ${e.key} runs over ${n.key}`);
   }
+  // Two lines side by side in the same place would read as one: only lines that share a parent may run together.
+  const at = lines.flatMap((e) => pieces(e.d).map((p) => ({ e, p })));
+  const flat = new Map<string, typeof at>();
+  for (const one of at) {
+    const key = one.p[1] === one.p[3] ? `h${one.p[1].toFixed(1)}` : `v${one.p[0].toFixed(1)}`;
+    (flat.get(key) ?? flat.set(key, []).get(key)!).push(one);
+  }
+  for (const [key, same] of flat) for (let i = 0; i < same.length; i++) for (let j = i + 1; j < same.length; j++) {
+    const [a, b] = [same[i], same[j]], n = key[0] === 'h' ? 0 : 1;
+    if (Math.min(a.p[n + 2], b.p[n + 2]) - Math.max(a.p[n], b.p[n]) < 2) continue;
+    const parentsOf = (e: (typeof lines)[number]) => e.ids.filter((id) => e.ids.some((o) => f.graph.parents.some((p) => p.parent === id && p.child === o)));
+    assert.ok(parentsOf(a.e).some((id) => parentsOf(b.e).includes(id)), `${label}: ${a.e.key} runs along ${b.e.key}`);
+  }
   assert.equal(Math.min(...rows.keys()), 0, `${label}: the first generation is row 0`);
 }
 
@@ -129,6 +142,38 @@ test('children hang from the marriage or the parent they were born to', () => {
   assert.equal(start('alone', 'pa'), own(l, 'pa').x);
   // The step-parent's line is a dashed one of its own.
   assert.ok(l.edges.some((e) => e.dashed && e.ids.includes('one') && e.ids.includes('second')));
+});
+
+test('a child hangs from the parents it was born to, not from an earlier marriage of one of them', () => {
+  for (const [kind, confidence] of [['adoptive', 'certain'], ['foster', 'certain'], ['step', 'certain'], ['biological', 'disputed']] as const) {
+    const f = family(['a', 'b', 'd', 'c'], [['c', 'a'], ['c', 'b', kind, confidence], ['c', 'd']], [['a', 'b', '1980'], ['a', 'd', '1990']]);
+    const l = whole(f);
+    assertWhole(f, l, kind);
+    const born = l.edges.find((e) => e.kind === 'line' && !e.dashed && e.ids.includes('c'))!;
+    assert.deepEqual([...born.ids].sort(), ['a', 'c', 'd'], kind);
+    assert.ok(l.edges.some((e) => e.dashed && e.ids.includes('b') && e.ids.includes('c')), kind);
+  }
+  // A couple who adopted together: from their marriage, dashed.
+  const f = family(['a', 'b', 'c'], [['c', 'a', 'adoptive'], ['c', 'b', 'adoptive']], [['a', 'b']]);
+  assert.ok(whole(f).edges.some((e) => e.dashed && ['a', 'b', 'c'].every((id) => e.ids.includes(id))));
+});
+
+test('two step-parents of two children have a line each', () => {
+  const f = family([['a', '1950'], ['b', '1951'], ['c', '1952'], ['d', '1975'], ['e', '1978']], [['d', 'a'], ['e', 'a'], ['d', 'b', 'step'], ['e', 'c', 'step']], [['a', 'b', '1980'], ['a', 'c', '1990']]);
+  const l = whole(f);
+  assertWhole(f, l);
+  const bar = (step: string) => pieces(l.edges.find((e) => e.dashed && e.ids.includes(step))!.d).find((p) => p[1] === p[3])![1];
+  assert.notEqual(bar('b'), bar('c'));
+});
+
+test('every marriage of the same two people is a line between their cards', () => {
+  for (let n = 1; n <= 7; n++) {
+    const f = family(['a', 'b'], [], Array.from({ length: n }, (_, i) => ['a', 'b', String(1950 + i)]));
+    const l = whole(f);
+    const ys = l.edges.map((e) => pieces(e.d)[0][1]);
+    assert.equal(new Set(ys).size, n);
+    for (const y of ys) assert.ok(y > 0 && y < CARD_H, `${n}: ${y}`);
+  }
 });
 
 test('unmarried parents each keep a line to their child', () => {
@@ -213,11 +258,24 @@ test('no line crosses another in a family without tangles', () => {
   }
 });
 
-test('three thousand people are laid out in well under a second', () => {
-  const f = grown(3000, 7);
-  const t = performance.now();
-  const l = whole(f);
-  const took = performance.now() - t;
-  assert.equal(new Set(l.nodes.map((n) => n.id)).size, f.graph.people.length);
-  assert.ok(took < 1000, `${Math.round(took)} ms`);
+test('thousands of people are laid out without a wait, whatever shape the family has', () => {
+  const ids = (n: number) => Array.from({ length: n }, (_, i) => `p${i}`);
+  const shapes: Record<string, Family> = {
+    grown: grown(3000, 7),
+    // Everyone's two parents, and no marriages: a branch of its own for each.
+    pedigree: family(ids(8191), ids(4095).flatMap((id, i): Link[] => [[id, `p${2 * i + 1}`], [id, `p${2 * i + 2}`]])),
+    partners: family(ids(3000), [], ids(2999).map((id, i) => [id, `p${i + 1}`])),
+    line: family(ids(3000), ids(2999).map((id, i): Link => [`p${i + 1}`, id])),
+    strangers: family(ids(5000), []),
+    remarried: family(ids(3000), ids(1000).flatMap((_, i): Link[] => [[`p${2000 + i}`, 'p0'], [`p${2000 + i}`, `p${i + 1}`]]), ids(1000).map((_, i) => ['p0', `p${i + 1}`])),
+  };
+  for (const [shape, f] of Object.entries(shapes)) {
+    const t = performance.now();
+    const l = whole(f);
+    const took = performance.now() - t;
+    assert.equal(l.nodes.filter((n) => n.role !== 'dup').length, f.graph.people.length, shape);
+    // Far above what it takes here (a tenth of this or less), so a slow machine passes and a runaway loop does not.
+    assert.ok(took < 3000, `${shape}: ${Math.round(took)} ms`);
+    if (process.env.KINDRED_TIMES) console.log(shape, Math.round(took), 'ms');
+  }
 });
