@@ -172,7 +172,10 @@ test('every marriage of the same two people is a line between their cards', () =
     const l = whole(f);
     const ys = l.edges.map((e) => pieces(e.d)[0][1]);
     assert.equal(new Set(ys).size, n);
-    for (const y of ys) assert.ok(y > 0 && y < CARD_H, `${n}: ${y}`);
+    // A label of two lines is 41 tall, centred on its line: on the cards, give or take the shadow under them.
+    for (const y of ys) assert.ok(y - 20.5 > -1 && y + 20.5 < CARD_H + 4, `${n}: ${y}`);
+    ys.sort((p, q) => p - q);
+    if (n <= 4) for (let i = 1; i < n; i++) assert.ok(ys[i] - ys[i - 1] >= 41, `${n}: labels overlap`);
   }
 });
 

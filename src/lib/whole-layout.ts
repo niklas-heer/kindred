@@ -95,10 +95,12 @@ function household(f: Family, id: string): Household {
       marriages.push(m);
     }
   }
-  // Lines of the same couple stand above and below the first, all of them on the cards.
+  // Lines of the same couple stand above and below the first, all of them on the cards. Up to four keep their labels
+  // clear of each other; more share the height of the cards.
   for (const couple of couples.values()) {
-    const step = Math.min(REMARRIED_STEP, 72 / Math.ceil((couple.length - 1) / 2));
-    couple.forEach((m, k) => (m.lift = k % 2 ? ((k + 1) / 2) * step : k ? (-k / 2) * step : 0));
+    const plate = REMARRIED_STEP - 7;
+    couple.forEach((m, k) => (m.lift = couple.length <= 4 ? [0, 1, -1, -2][k] * REMARRIED_STEP
+      : CARD_H * 0.42 - plate / 2 - (k * (CARD_H - plate)) / (couple.length - 1)));
   }
   const middle = (cards[0].x + cards[cards.length - 1].x) / 2;
   const at = new Map<string, number>();
