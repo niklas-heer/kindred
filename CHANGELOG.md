@@ -7,7 +7,14 @@ moving to before you upgrade ([docs/self-host.md](docs/self-host.md), "Upgrading
 
 ## [Unreleased]
 
-Changes on `main` since 2.8.0. They are not in a release yet.
+Changes on `main` since 2.8.1. They are not in a release yet.
+
+## [2.8.1] - 2026-12-27
+
+Fixes for the **Import & export** page and three-digit years, and a security update for people who work on Kindred's code. No database or setting changes. See the [release notes](docs/releases/v2.8.1.md).
+
+### Security
+- Vite, the build tool, is now 8.3.8. Versions 8.3.0 to 8.3.6 could run an attacker's code when their development server was open to the network ([CVE-2026-140097](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)). The Docker image and a deployed Worker do not run that server. If you use `vite dev` with `--host`, update your checkout and run `npm install`.
 
 ### Fixed
 - **Import & export** in the settings scrolls again. On a phone or in a small window, the import controls and **Add to the family** were cut off.
@@ -606,7 +613,8 @@ on Node 26 with SQLite or on Cloudflare Workers with D1 and R2.
 Read the [release notes](docs/releases/v2.0.0.md) for the full list and for moving from v1 (also
 [docs/migration-plan.md](docs/migration-plan.md)). Cloudflare Access installs must set `KINDRED_AUTH=cloudflare-access` before deploying.
 
-[Unreleased]: https://github.com/niklas-heer/kindred/compare/v2.8.0...HEAD
+[Unreleased]: https://github.com/niklas-heer/kindred/compare/v2.8.1...HEAD
+[2.8.1]: https://github.com/niklas-heer/kindred/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/niklas-heer/kindred/compare/v2.7.1...v2.8.0
 [2.7.1]: https://github.com/niklas-heer/kindred/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/niklas-heer/kindred/compare/v2.6.0...v2.7.0
