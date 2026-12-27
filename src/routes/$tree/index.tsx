@@ -392,7 +392,7 @@ function TreePage() {
     const timer = window.setTimeout(() => setBannerBig(false), 2500);
     return () => clearTimeout(timer);
   }, [bannerKey]);
-  const onUserMove = useCallback(() => { camMoved.current = true; setBannerBig(false); }, []);
+  const onUserMove = useCallback(() => { camMoved.current = true; setBannerBig(false); }, [setBannerBig]);
 
   const house = focusPerson?.house ? f.house.get(focusPerson.house) : undefined;
 
