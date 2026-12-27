@@ -36,6 +36,7 @@ test('a family opens on Family unless the reader chose another view there', () =
   assert.equal(openingView(undefined), 'family');
   assert.equal(openingView('dynasty'), 'dynasty');
   assert.equal(openingView('ancestors'), 'ancestors');
+  assert.equal(openingView('whole'), 'whole');
   // Whatever else is in storage is not a view.
   assert.equal(openingView('codex'), 'family');
 });

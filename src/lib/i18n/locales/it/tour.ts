@@ -52,7 +52,7 @@ export default {
   "tour.tree.body": "Ognuno è una scheda. Clicca o tocca qualcuno per vederlo nel pannello mentre l’albero resta fermo. Fai doppio clic, o premi Invio, per centrare l’albero su quella persona.",
   "tour.tree.ask": "Tocca a te: seleziona qualcun altro nell’albero.",
   "tour.views.title": "Viste e filtri",
-  "tour.views.body": "Famiglia mostra le persone intorno a qualcuno, Dinastia segue una casata attraverso le generazioni e Antenati guarda indietro. Il filtro mette in evidenza una linea, le persone in vita o chi ha dati mancanti.",
+  "tour.views.body": "Famiglia mostra le persone intorno a qualcuno, Dinastia segue una casata attraverso le generazioni, Antenati guarda indietro e Tutta la famiglia mostra tutti insieme. Il filtro mette in evidenza una linea, le persone in vita o chi ha dati mancanti.",
   "tour.add.title": "Aggiungere parenti",
   "tour.add.body": "Ingrandisci una scheda selezionata e compaiono intorno dei + tratteggiati: un genitore sopra, un figlio sotto, un partner a destra, un fratello o una sorella a sinistra. Basta un nome.",
   "tour.panel.title": "La pagina di una persona",

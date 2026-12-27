@@ -79,11 +79,12 @@ test('the arrow keys walk to the nearest real card in the same row', () => {
   assert.equal(rowNeighbour(nodes, { row: 0, x: 300 }, 'right'), undefined);
 });
 
-test('a generation row is marked by count in a dynasty and by distance elsewhere', () => {
+test('a generation row is marked by count in a dynasty and the whole family, and by distance elsewhere', () => {
   assert.equal(rowMark('dynasty', true, 5, 0), 'I');
   assert.equal(rowMark('dynasty', true, 5, 19), 'XX');
   assert.equal(rowMark('dynasty', true, 5, 20), '21');
   assert.equal(rowMark('dynasty', false, 5, 3), '4');
+  assert.equal(rowMark('whole', false, 5, 0), '1');
   assert.equal(rowMark('family', true, 0, 3), '●');
   assert.equal(rowMark('family', false, -2, 0), '↑2');
   assert.equal(rowMark('ancestors', false, 3, 0), '↓3');

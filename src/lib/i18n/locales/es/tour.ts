@@ -52,7 +52,7 @@ export default {
   "tour.tree.body": "Cada persona es una tarjeta. Haz clic o toca a alguien para ver sus datos en el panel mientras el árbol se queda quieto. Haz doble clic, o pulsa Intro, para centrar el árbol en esa persona.",
   "tour.tree.ask": "Te toca: selecciona a otra persona del árbol.",
   "tour.views.title": "Vistas y lentes",
-  "tour.views.body": "Familia muestra a las personas que rodean a alguien, Dinastía sigue una casa a lo largo de las generaciones y Antepasados mira hacia atrás. La lente destaca una línea, a los vivos o a quienes tienen datos pendientes.",
+  "tour.views.body": "Familia muestra a las personas que rodean a alguien, Dinastía sigue una casa a lo largo de las generaciones, Antepasados mira hacia atrás y Toda la familia muestra a todos a la vez. La lente destaca una línea, a los vivos o a quienes tienen datos pendientes.",
   "tour.add.title": "Añadir familiares",
   "tour.add.body": "Acércate a una tarjeta seleccionada y aparecen marcas + discontinuas a su alrededor: un padre o madre arriba, un hijo o hija abajo, una pareja a la derecha, un hermano o hermana a la izquierda. Solo hace falta un nombre.",
   "tour.panel.title": "La página de una persona",

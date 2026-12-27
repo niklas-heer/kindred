@@ -55,7 +55,7 @@ export default {
   "tour.tree.body": "Elkeen is ’n kaart. Klik of tik op iemand om hulle in die paneel te wys terwyl die boom bly staan. Dubbelklik, of druk Enter, om die boom op hulle te sentreer.",
   "tour.tree.ask": "Jou beurt: kies iemand anders op die boom.",
   "tour.views.title": "Aansigte en lense",
-  "tour.views.body": "Familie wys die mense rondom iemand, Dinastie volg ’n huis deur die geslagte, en Voorouers kyk terug. Die lens lig een lyn, die lewendes of ontbrekende besonderhede uit.",
+  "tour.views.body": "Familie wys die mense rondom iemand, Dinastie volg ’n huis deur die geslagte, Voorouers kyk terug, en Hele familie wys almal gelyk. Die lens lig een lyn, die lewendes of ontbrekende besonderhede uit.",
   "tour.add.title": "Familielede byvoeg",
   "tour.add.body": "Zoem in op ’n gekose kaart en gestippelde +-merke verskyn: ’n ouer bo, ’n kind onder, ’n lewensmaat regs, ’n broer of suster links. Net ’n naam is nodig.",
   "tour.panel.title": "Iemand se bladsy",

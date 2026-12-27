@@ -168,10 +168,27 @@
   /* The phone's row: the view as three named segments, the lens, and Display. Everything is 44px tall. The
      generation steppers, the house, folding, names and ages open from Display, each with its name. */
   .tree-toolbar.is-phone { gap: 4px; padding: 4px; }
-  .is-phone .tb-views { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
-  .is-phone .tb-views .btn { height: 44px; min-width: 0; padding: 0 4px; justify-content: center; font-size: 0.875rem; }
+  /* The current view has its name, the others their icons: four names do not fit across a phone. */
+  .is-phone .tb-views { flex: 1 1 0; min-width: 0; display: flex; gap: 2px; }
+  .is-phone .tb-views .btn { flex: none; width: 44px; height: 44px; min-width: 0; padding: 0; gap: 6px; justify-content: center; font-size: 0.875rem; }
+  .is-phone .tb-views .btn[aria-pressed='true'] { flex: 1 1 0; width: auto; padding: 0 6px; }
+  .is-phone .tb-views .btn[aria-pressed='false'] .tb-label { display: none; }
+  /* On most phones the name takes the icon's place, and a second line when it needs one. */
+  @media (max-width: 409px) {
+    .is-phone .tb-views .btn[aria-pressed='true'] { padding: 0 2px; }
+    .is-phone .tb-views .btn[aria-pressed='true'] .tb-view-icon { display: none; }
+    .is-phone .tb-views .btn[aria-pressed='true'] .tb-label { line-height: 1.15; text-align: center; white-space: normal; }
+  }
+  @media (max-width: 379px) {
+    .is-phone .tb-views .btn[aria-pressed='false'] { width: 38px; }
+    .is-phone .tb-views .btn[aria-pressed='true'] .tb-label { font-size: 0.8125rem; }
+  }
+  @media (max-width: 339px) {
+    .is-phone .tb-views .btn[aria-pressed='false'] { width: 36px; }
+    .is-phone .tb-views .btn[aria-pressed='true'] { padding: 0; }
+    .is-phone .tb-views .btn[aria-pressed='true'] .tb-label { font-size: 0.75rem; }
+  }
   [data-theme='codex'] .is-phone .tb-views .btn { font-size: 0.9375rem; }
-  .is-phone .tb-view-icon { display: none; }
   .is-phone .tb-views .tb-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .is-phone .tb-lens, .is-phone .tb-display { height: 44px; min-width: 44px; justify-content: center; }
   .is-phone .tb-display { padding: 0 10px; }

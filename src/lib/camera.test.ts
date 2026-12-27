@@ -87,6 +87,10 @@ test('zooming out stops a little past the whole tree', () => {
   const few = minZoom(1.4);
   assert.equal(detailFor(few, 'seal'), 'far');
   assert.ok(few > 0.25);
-  // The largest dynasties keep the old floor.
-  assert.equal(minZoom(0.03), 0.04);
+  // The largest trees stop at 4 %, unless the whole tree needs more.
+  assert.equal(minZoom(0.045), 0.04);
+  assert.equal(minZoom(0.03), 0.03);
+  // A window too small to show anything never turns the zoom to nothing.
+  assert.equal(minZoom(0), 0.04);
+  assert.equal(minZoom(-0.1), 0.04);
 });

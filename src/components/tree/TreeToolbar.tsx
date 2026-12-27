@@ -1,5 +1,5 @@
 // The toolbar over the tree: the view, the controls of that view, the lens, and how cards show names and ages.
-import { Crown, FileQuestion, GitFork, Glasses, HeartPulse, Network, Route as RouteIcon, Shield, SlidersHorizontal, Waypoints } from 'lucide-react';
+import { Crown, FileQuestion, GitFork, Glasses, HeartPulse, Network, Route as RouteIcon, Shield, SlidersHorizontal, Trees, Waypoints } from 'lucide-react';
 import type { ReactNode, Ref } from 'react';
 import { Arms } from '~/components/Heraldry';
 import { Dialog, Select, type SelectOption } from '~/components/ui';
@@ -36,6 +36,7 @@ export function TreeToolbar({ ref, phone, tight, roomy, view, onView, controls, 
     { value: 'family', label: t('tp.view.family'), icon: <Network size={15} />, title: t('tp.viewTitle.family') },
     { value: 'dynasty', label: t('tp.view.dynasty'), icon: <Crown size={15} />, title: t('tp.viewTitle.dynasty') },
     { value: 'ancestors', label: t('tp.view.ancestors'), icon: <GitFork size={15} style={{ transform: 'rotate(180deg)' }} />, title: t('tp.viewTitle.ancestors') },
+    { value: 'whole', label: t('tp.view.whole'), icon: <Trees size={15} />, title: t('tp.viewTitle.whole') },
   ];
   const lensOptions: SelectOption<Lens>[] = [
     { value: 'none', label: t('tp.lensEveryone'), icon: <Glasses size={16} /> },
@@ -57,7 +58,7 @@ export function TreeToolbar({ ref, phone, tight, roomy, view, onView, controls, 
       </div>
       {!phone && <Select className="tb-view-select" size="sm" value={view} onChange={onView} options={viewOptions} aria-label={t('tp.view')} menuWidth={170} />}
       {/* A phone keeps the row to the view, the lens and Display: the rest of these open from Display, each with its name. */}
-      {!phone && (
+      {!phone && controls && (
         <>
           <span className="tb-sep" />
           {controls}

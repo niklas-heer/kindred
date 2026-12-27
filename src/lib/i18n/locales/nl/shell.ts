@@ -95,6 +95,7 @@ export default {
   "shell.cmd.viewFamily": "Weergave: Familie (zandloper)",
   "shell.cmd.viewDynasty": "Weergave: Dynastiestamboom",
   "shell.cmd.viewAncestors": "Weergave: Voorouders",
+  "shell.cmd.viewWhole": "Weergave: Hele familie",
   "shell.cmd.goMe": "Ga naar mij",
   "shell.cmd.goHome": "Ga naar het begin",
   "shell.cmd.almanac": "Open Kalender",

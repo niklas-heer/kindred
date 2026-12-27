@@ -55,7 +55,7 @@ export default {
   "tour.tree.body": "Każdy jest kartą. Kliknij lub dotknij kogoś, aby pokazać go w panelu, gdy drzewo stoi w miejscu. Kliknij dwukrotnie albo naciśnij Enter, aby wyśrodkować drzewo na tej osobie.",
   "tour.tree.ask": "Teraz Ty: zaznacz w drzewie kogoś innego.",
   "tour.views.title": "Widoki i soczewki",
-  "tour.views.body": "Rodzina pokazuje ludzi wokół kogoś, Dynastia prowadzi ród przez pokolenia, a Przodkowie patrzą wstecz. Soczewka wyróżnia jedną linię, żyjących albo tych, którym brakuje danych.",
+  "tour.views.body": "Rodzina pokazuje ludzi wokół kogoś, Dynastia prowadzi ród przez pokolenia, Przodkowie patrzą wstecz, a Cała rodzina pokazuje wszystkich naraz. Soczewka wyróżnia jedną linię, żyjących albo tych, którym brakuje danych.",
   "tour.add.title": "Dodawanie krewnych",
   "tour.add.body": "Przybliż zaznaczoną kartę, a wokół niej pojawią się przerywane znaki +: rodzic nad nią, dziecko pod nią, partner po prawej, rodzeństwo po lewej. Potrzebne jest tylko imię.",
   "tour.panel.title": "Strona osoby",

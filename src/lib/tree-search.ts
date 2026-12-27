@@ -8,7 +8,7 @@ export const treeSearch = z.object({
   focus: z.string().optional(),
   /** Who the side panel shows, when not the focus. Selecting never moves the tree. */
   sel: z.string().optional(),
-  view: z.enum(['dynasty', 'family', 'ancestors']).optional(),
+  view: z.enum(['dynasty', 'family', 'ancestors', 'whole']).optional(),
   /** Dynasty root; defaults to the oldest ancestor of the focus in its line. */
   root: z.string().optional(),
   /** Dynasty: only house members (CK3) or every descendant. */
@@ -27,5 +27,5 @@ export type TreeSearch = z.infer<typeof treeSearch>;
  * Family shows one person or a thousand equally well; a dynasty with its house banner is a choice, not a default.
  */
 export function openingView(remembered: string | null | undefined): NonNullable<TreeSearch['view']> {
-  return remembered === 'dynasty' || remembered === 'ancestors' || remembered === 'family' ? remembered : 'family';
+  return remembered === 'dynasty' || remembered === 'ancestors' || remembered === 'whole' ? remembered : 'family';
 }

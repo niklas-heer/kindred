@@ -95,6 +95,7 @@ export default {
   "shell.cmd.viewFamily": "Widok: Rodzina (klepsydra)",
   "shell.cmd.viewDynasty": "Widok: Drzewo dynastii",
   "shell.cmd.viewAncestors": "Widok: Przodkowie",
+  "shell.cmd.viewWhole": "Widok: Cała rodzina",
   "shell.cmd.goMe": "Przejdź do mnie",
   "shell.cmd.goHome": "Przejdź na stronę główną",
   "shell.cmd.almanac": "Otwórz Kalendarz",

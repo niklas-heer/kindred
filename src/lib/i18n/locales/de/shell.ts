@@ -94,6 +94,7 @@ export default {
   "shell.cmd.viewFamily": "Ansicht: Familie (Sanduhr)",
   "shell.cmd.viewDynasty": "Ansicht: Dynastiebaum",
   "shell.cmd.viewAncestors": "Ansicht: Vorfahren",
+  "shell.cmd.viewWhole": "Ansicht: Ganze Familie",
   "shell.cmd.goMe": "Zu mir",
   "shell.cmd.goHome": "Zum Ausgangspunkt",
   "shell.cmd.almanac": "Kalender öffnen",

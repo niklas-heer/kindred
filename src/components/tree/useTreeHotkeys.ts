@@ -6,7 +6,7 @@ export interface TreeKeys {
   /** Enter: centre the tree on the selected person. */
   enter: () => void;
   fit: () => void; centre: () => void; home: () => void;
-  view: (n: 1 | 2 | 3) => void;
+  view: (n: 1 | 2 | 3 | 4) => void;
   lineLens: () => void;
   zoom: (by: number) => void;
   help: () => void;
@@ -26,6 +26,7 @@ export function useTreeHotkeys(live: boolean, k: TreeKeys) {
   usePageHotkey('1', () => k.view(1), { enabled: live });
   usePageHotkey('2', () => k.view(2), { enabled: live });
   usePageHotkey('3', () => k.view(3), { enabled: live });
+  usePageHotkey('4', () => k.view(4), { enabled: live });
   usePageHotkey('L', k.lineLens, { enabled: live });
   usePageHotkey('=', () => k.zoom(1.25), { enabled: live });
   usePageHotkey('-', () => k.zoom(0.8), { enabled: live });

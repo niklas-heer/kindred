@@ -94,6 +94,7 @@ export default {
   "shell.cmd.viewFamily": "Vue : Famille (sablier)",
   "shell.cmd.viewDynasty": "Vue : Arbre dynastique",
   "shell.cmd.viewAncestors": "Vue : Ancêtres",
+  "shell.cmd.viewWhole": "Vue : Toute la famille",
   "shell.cmd.goMe": "Aller à ma fiche",
   "shell.cmd.goHome": "Aller à l’accueil",
   "shell.cmd.almanac": "Ouvrir l’Almanach",

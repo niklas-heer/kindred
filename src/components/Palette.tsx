@@ -6,7 +6,7 @@ import { rankByName, searchPeople } from '~/lib/search';
 // (protect-living.ts), so the places offered are only those its remaining records name.
 import { useHotkey } from '@tanstack/react-hotkeys';
 import { useNavigate } from '@tanstack/react-router';
-import { CalendarHeart, MapPin, Flame, CircleHelp, Contact, Landmark, Languages, Map as MapIcon, Crown, GitFork, Moon, Network, ScrollText, Shield, Sparkles, Sun, UserRound, FolderSearch, Images, Inbox, MessageSquarePlus, Swords, Vote } from 'lucide-react';
+import { CalendarHeart, MapPin, Flame, CircleHelp, Contact, Landmark, Languages, Map as MapIcon, Crown, GitFork, Moon, Network, ScrollText, Shield, Sparkles, Sun, Trees, UserRound, FolderSearch, Images, Inbox, MessageSquarePlus, Swords, Vote } from 'lucide-react';
 import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useFamily, useMe, useMeChosen, useTreeId } from '~/lib/family';
 import { displayName, kinship, lifespan, ancestorDepths, stepsFrom, type Family } from '~/lib/graph';
@@ -145,6 +145,7 @@ export function Palette() {
       { key: 'v-family', icon: <Network size={16} />, label: t('shell.cmd.viewFamily'), run: () => { navigate({ to: '/$tree', params: { tree }, search: (s: any) => ({ ...s, view: 'family' }) }); close(); } },
       { key: 'v-dynasty', icon: <Crown size={16} />, label: t('shell.cmd.viewDynasty'), run: () => { navigate({ to: '/$tree', params: { tree }, search: (s: any) => ({ ...s, view: 'dynasty' }) }); close(); } },
       { key: 'v-anc', icon: <GitFork size={16} style={{ transform: 'rotate(180deg)' }} />, label: t('shell.cmd.viewAncestors'), run: () => { navigate({ to: '/$tree', params: { tree }, search: (s: any) => ({ ...s, view: 'ancestors' }) }); close(); } },
+      { key: 'v-whole', icon: <Trees size={16} />, label: t('shell.cmd.viewWhole'), run: () => { navigate({ to: '/$tree', params: { tree }, search: (s: any) => ({ ...s, view: 'whole' }) }); close(); } },
       // An empty family has nobody to go to yet.
       ...(f.byId.has(me) ? [{ key: 'me', icon: <UserRound size={16} />, label: who ? t('shell.cmd.goMe') : t('shell.cmd.goHome'), hint: displayName(f.byId.get(me)!, f), run: go(me) }] : []),
       // The pages in the bar's own order, then the ones under More.

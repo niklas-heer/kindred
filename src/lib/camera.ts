@@ -72,9 +72,11 @@ export function openingZoom(fitW: number, fitH: number, width: number, height: n
 /**
  * The farthest the canvas zooms out: a little past the whole tree in view (`fitK`), so the tree can be seen
  * with air around it but never shrinks to a smudge in an empty field. A tree of a few people, which fits when
- * zoomed far in, can still be taken out to where the shields stand alone; the largest dynasties stop at 4 %.
+ * zoomed far in, can still be taken out to where the shields stand alone. The largest trees stop at 4 %, or where
+ * the whole tree is in view when that is farther out.
  */
 export function minZoom(fitK: number): number {
+  if (!(fitK > 0)) return 0.04; // a window with no room for the tree
   const shieldsAlone = (MIN_SEAL_PX / NAME_PX.seal) * 0.85;
-  return Math.max(0.04, Math.min(fitK * 0.8, shieldsAlone));
+  return Math.max(Math.min(fitK, 0.04), Math.min(fitK * 0.8, shieldsAlone));
 }

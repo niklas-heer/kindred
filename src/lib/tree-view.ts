@@ -70,11 +70,11 @@ export function rowNeighbour(nodes: readonly LNode[], cur: Pick<LNode, 'row' | '
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
 
 /**
- * The mark beside a generation row: a dynasty counts its generations (in Roman numerals in the codex theme), the
- * other views count up and down from the person in the middle.
+ * The mark beside a generation row: a dynasty and the whole family count their generations (in Roman numerals in the
+ * codex theme), the other views count up and down from the person in the middle.
  */
 export function rowMark(view: View, codex: boolean, row: number, i: number): string {
-  if (view === 'dynasty') return codex ? ROMAN[i] ?? String(i + 1) : String(i + 1);
+  if (view === 'dynasty' || view === 'whole') return codex ? ROMAN[i] ?? String(i + 1) : String(i + 1);
   return row === 0 ? '●' : row < 0 ? `↑${-row}` : `↓${row}`;
 }
 
