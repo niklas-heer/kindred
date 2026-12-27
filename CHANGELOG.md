@@ -7,13 +7,19 @@ moving to before you upgrade ([docs/self-host.md](docs/self-host.md), "Upgrading
 
 ## [Unreleased]
 
-Changes on `main` since 2.8.1. They are not in a release yet.
+Nothing yet.
+
+## [2.9.0] - 2026-12-27
+
+Everyone in the family on one canvas, and **Fit everything** shows the whole tree. No database or setting changes. See the [release notes](docs/releases/v2.9.0.md).
 
 ### Added
 - **Whole family**, a fourth view of the tree, draws everyone in the family at once, whoever is selected: both sides, everyone's partners, families with no known link to the rest, and people linked to nobody. Everyone has one card of their own. Someone who married into another branch is repeated under their own parents, so both links show. Open it from the toolbar, with `4`, or from ⌘K. Asked for by [@tomwllnr](https://github.com/tomwllnr) in [#20](https://github.com/niklas-heer/kindred/issues/20).
 
 ### Changed
-- **Fit** shows the whole tree however wide it is. It used to stop at 4 % and cut off the sides of a very large one.
+- **Fit everything** shows the whole tree however wide it is. It used to stop at 4 % and cut off the sides of a very large one.
+- On a phone, the tree's toolbar names the current view and shows icons for the others.
+- Kindred's packages are up to date, among them Nodemailer 11, which no longer accepts malformed email addresses. The Cloudflare Vite plugin stays on 1.x, because version 2 no longer reads `wrangler.jsonc`.
 
 ## [2.8.1] - 2026-12-27
 
@@ -619,7 +625,8 @@ on Node 26 with SQLite or on Cloudflare Workers with D1 and R2.
 Read the [release notes](docs/releases/v2.0.0.md) for the full list and for moving from v1 (also
 [docs/migration-plan.md](docs/migration-plan.md)). Cloudflare Access installs must set `KINDRED_AUTH=cloudflare-access` before deploying.
 
-[Unreleased]: https://github.com/niklas-heer/kindred/compare/v2.8.1...HEAD
+[Unreleased]: https://github.com/niklas-heer/kindred/compare/v2.9.0...HEAD
+[2.9.0]: https://github.com/niklas-heer/kindred/compare/v2.8.1...v2.9.0
 [2.8.1]: https://github.com/niklas-heer/kindred/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/niklas-heer/kindred/compare/v2.7.1...v2.8.0
 [2.7.1]: https://github.com/niklas-heer/kindred/compare/v2.7.0...v2.7.1

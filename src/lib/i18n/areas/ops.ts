@@ -108,6 +108,12 @@ export const en = {
   "ops.card_link": "See what's new",
   "ops.card_dismiss": "Dismiss",
 
+  "ops.r290.whole_title": "See the whole family at once.",
+  "ops.r290.whole_text": "The new Whole family view of the tree shows both sides, everyone’s partners, and people nobody is linked to yet.",
+  "ops.r290.fit_title": "Fit everything really shows everything.",
+  "ops.r290.fit_text": "Press F or the Fit everything button, and even a very wide tree is in view from end to end.",
+  "ops.r290.import_title": "Import and export scrolls again.",
+  "ops.r290.import_text": "On a phone or in a small window, you can reach every button on the page.",
   "ops.r280.files_title": "Open a scan from its source.",
   "ops.r280.files_text": "Editors can attach photos and PDFs directly to a source for family members to see.",
   "ops.r280.gramps_title": "Keep more details from Gramps.",
