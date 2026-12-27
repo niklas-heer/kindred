@@ -94,6 +94,7 @@ export const en = {
   "shell.cmd.viewFamily": "View: Family (hourglass)",
   "shell.cmd.viewDynasty": "View: Dynasty tree",
   "shell.cmd.viewAncestors": "View: Ancestors",
+  "shell.cmd.viewWhole": "View: Whole family",
   "shell.cmd.goMe": "Go to me",
   "shell.cmd.goHome": "Go home",
   "shell.cmd.almanac": "Open Almanac",

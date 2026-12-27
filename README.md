@@ -100,8 +100,8 @@ any origin, age, faith and era, can be made to look like themselves. [docs/portr
 ## Finding your way around the family
 
 The tree opens on one person and the people around them. **Family** is an hourglass of ancestors and descendants,
-**Dynasty** follows a house down the generations, and **Ancestors** looks straight back. Zoom out and the cards become name
-plates, then shields that keep each person's name, then shields alone, and a **minimap** always shows the whole family and
+**Dynasty** follows a house down the generations, and **Ancestors** looks straight back. **Whole family** draws everyone at
+once: both sides, everyone's partners, and people nobody is linked to yet. Zoom out and the cards become name plates, then shields that keep each person's name, then shields alone, and a **minimap** always shows the whole family and
 where you are in it.
 
 Press ⌘K or `/` (on a phone, the search icon) to find people by name, nickname, title or house, with their years and face, and also houses, places and pages. Accents are ignored, so "Muller" finds "Müller". Each person says how they are related to you. A lens

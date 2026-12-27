@@ -135,9 +135,11 @@ function TreePage() {
   const { hudH, hudW } = useHud(hud, canvas, camMoved, selNow);
 
   const root = view === 'dynasty' ? (search.root && f.byId.has(search.root) ? search.root : rootFor(f, focus, line)) : undefined;
+  // The whole family is the same whoever it is about: moving to someone there does not lay it out again.
+  const about = view === 'whole' ? '' : focus;
   const lay = useMemo(
-    () => computeLayout(f, { view, focus, root, line, up, down, collapsed }),
-    [f, view, focus, root, line, up, down, collapsed],
+    () => computeLayout(f, { view, focus: about, root, line, up, down, collapsed }),
+    [f, view, about, root, line, up, down, collapsed],
   );
   const inLayout = useCallback((id: string) => lay.nodes.some((n) => n.id === id && n.role !== 'dup'), [lay]);
 
@@ -145,7 +147,7 @@ function TreePage() {
     (patch: Partial<typeof search>, replace = false) => navigate({ search: (s) => ({ ...s, ...patch }), replace }),
     [navigate],
   );
-  /** Make someone the centre of the tree. In a dynasty tree that already holds them, just go there. */
+  /** Make someone the centre of the tree. In a tree that holds them whoever it is about, just go there. */
   const refocus = useCallback(
     (id: string) => {
       setPanel(true);
@@ -180,7 +182,7 @@ function TreePage() {
   const prevFocus = useRef(focus);
   useEffect(() => {
     const changed = prevFocus.current !== focus;
-    const target = panTo.current ?? (changed && view !== 'dynasty' ? focus : null);
+    const target = panTo.current ?? (changed && view !== 'dynasty' && view !== 'whole' ? focus : null);
     const quiet = panQuiet.current;
     prevFocus.current = focus;
     panTo.current = null;
@@ -327,7 +329,7 @@ function TreePage() {
     if (next.length) select(next.find(inLayout) ?? next[0], 'key');
   };
   const live = !adding;
-  const views: View[] = ['family', 'dynasty', 'ancestors'];
+  const views: View[] = ['family', 'dynasty', 'ancestors', 'whole'];
   useTreeHotkeys(live, {
     left: () => spatial('left'),
     right: () => spatial('right'),
@@ -490,7 +492,7 @@ function TreePage() {
               roomy={roomy}
               view={view}
               onView={setView}
-              controls={view === 'dynasty' ? <>{houseSelect()}{foldButtons()}</> : steppers(false)}
+              controls={view === 'dynasty' ? <>{houseSelect()}{foldButtons()}</> : view === 'whole' ? null : steppers(false)}
               lens={lens}
               onLens={(v) => go({ lens: v, to: undefined })}
               focusGiven={focusPerson?.given ?? ''}

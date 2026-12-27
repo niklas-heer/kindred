@@ -94,6 +94,7 @@ export default {
   "shell.cmd.viewFamily": "视图：家族（沙漏）",
   "shell.cmd.viewDynasty": "视图：支系家谱",
   "shell.cmd.viewAncestors": "视图：祖先",
+  "shell.cmd.viewWhole": "视图：整个家族",
   "shell.cmd.goMe": "回到我自己",
   "shell.cmd.goHome": "回到首页",
   "shell.cmd.almanac": "打开年历",

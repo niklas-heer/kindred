@@ -55,7 +55,7 @@ export default {
   "tour.tree.body": "Iedereen is een kaart. Klik of tik op iemand om diegene in het paneel te tonen terwijl de stamboom blijft staan. Dubbelklik of druk op Enter om de stamboom op diegene te centreren.",
   "tour.tree.ask": "Jouw beurt: selecteer iemand anders in de stamboom.",
   "tour.views.title": "Weergaven en lenzen",
-  "tour.views.body": "Familie toont de mensen rond iemand, Dynastie volgt een huis door de generaties en Voorouders kijkt terug. Met de lens kies je één lijn, de levenden, of wie nog gegevens mist.",
+  "tour.views.body": "Familie toont de mensen rond iemand, Dynastie volgt een huis door de generaties, Voorouders kijkt terug en Hele familie toont iedereen tegelijk. Met de lens kies je één lijn, de levenden, of wie nog gegevens mist.",
   "tour.add.title": "Familieleden toevoegen",
   "tour.add.body": "Zoom in op een geselecteerde kaart en er verschijnen gestippelde +-tekens: een ouder erboven, een kind eronder, een partner rechts, een broer of zus links. Alleen een naam is nodig.",
   "tour.panel.title": "De pagina van een persoon",

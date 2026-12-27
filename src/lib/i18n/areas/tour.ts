@@ -54,7 +54,7 @@ export const en = {
   "tour.tree.body": "Everyone is a card. Click or tap someone to show them in the panel while the tree stays put. Double-click, or press Enter, to centre the tree on them.",
   "tour.tree.ask": "Your turn: select someone else on the tree.",
   "tour.views.title": "Views and lenses",
-  "tour.views.body": "Family shows the people around someone, Dynasty follows a house down the generations, and Ancestors looks back. The lens picks out one line, the living, or who is missing details.",
+  "tour.views.body": "Family shows the people around someone, Dynasty follows a house down the generations, Ancestors looks back, and Whole family draws everyone at once. The lens picks out one line, the living, or who is missing details.",
   "tour.add.title": "Adding relatives",
   "tour.add.body": "Zoom in on a selected card and dashed + marks appear around it: a parent above, a child below, a partner to the right, a sibling to the left. Only a name is needed.",
   "tour.panel.title": "A person’s page",

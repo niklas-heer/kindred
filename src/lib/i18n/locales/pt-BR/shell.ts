@@ -94,6 +94,7 @@ export default {
   "shell.cmd.viewFamily": "Vista: Família (ampulheta)",
   "shell.cmd.viewDynasty": "Vista: Árvore da dinastia",
   "shell.cmd.viewAncestors": "Vista: Antepassados",
+  "shell.cmd.viewWhole": "Vista: Família inteira",
   "shell.cmd.goMe": "Ir para o meu cartão",
   "shell.cmd.goHome": "Ir para o início",
   "shell.cmd.almanac": "Abrir o Almanaque",

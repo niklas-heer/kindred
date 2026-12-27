@@ -94,6 +94,7 @@ export default {
   "shell.cmd.viewFamily": "Vista: Familia (reloj de arena)",
   "shell.cmd.viewDynasty": "Vista: Árbol dinástico",
   "shell.cmd.viewAncestors": "Vista: Antepasados",
+  "shell.cmd.viewWhole": "Vista: Toda la familia",
   "shell.cmd.goMe": "Mostrarme en el árbol",
   "shell.cmd.goHome": "Ir al inicio",
   "shell.cmd.almanac": "Abrir el Almanaque",

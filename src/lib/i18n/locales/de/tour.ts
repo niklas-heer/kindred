@@ -55,7 +55,7 @@ export default {
   "tour.tree.body": "Jede Person ist eine Karte. Klicke oder tippe darauf, um sie im Seitenbereich zu sehen, der Stammbaum bleibt dabei stehen. Mit Doppelklick oder der Eingabetaste rückst du sie in die Mitte.",
   "tour.tree.ask": "Du bist dran: Wähle jemand anderen im Stammbaum aus.",
   "tour.views.title": "Ansichten und Filter",
-  "tour.views.body": "Familie zeigt die Menschen um jemanden herum, Dynastie folgt einem Haus durch die Generationen, und Vorfahren blickt zurück. Der Filter hebt eine Linie, die Lebenden oder fehlende Angaben hervor.",
+  "tour.views.body": "Familie zeigt die Menschen um jemanden herum, Dynastie folgt einem Haus durch die Generationen, Vorfahren blickt zurück, und Ganze Familie zeigt alle auf einmal. Der Filter hebt eine Linie, die Lebenden oder fehlende Angaben hervor.",
   "tour.add.title": "Verwandte hinzufügen",
   "tour.add.body": "Zoome auf eine ausgewählte Karte, dann erscheinen gestrichelte +-Zeichen: oben ein Elternteil, unten ein Kind, rechts ein Partner, links ein Geschwister. Nur ein Name ist nötig.",
   "tour.panel.title": "Die Seite einer Person",

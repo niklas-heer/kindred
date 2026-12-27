@@ -52,7 +52,7 @@ export default {
   "tour.tree.body": "Chacun est une carte. Clique ou touche quelqu’un pour l’afficher dans le panneau pendant que l’arbre reste en place. Double-clique, ou appuie sur Entrée, pour centrer l’arbre sur cette personne.",
   "tour.tree.ask": "À toi : sélectionne quelqu’un d’autre dans l’arbre.",
   "tour.views.title": "Vues et filtres",
-  "tour.views.body": "Famille montre les personnes autour de quelqu’un, Dynastie suit une maison au fil des générations, et Ancêtres remonte le temps. Le filtre met en avant une lignée, les personnes vivantes, ou celles dont il manque des informations.",
+  "tour.views.body": "Famille montre les personnes autour de quelqu’un, Dynastie suit une maison au fil des générations, Ancêtres remonte le temps, et Toute la famille montre tout le monde à la fois. Le filtre met en avant une lignée, les personnes vivantes, ou celles dont il manque des informations.",
   "tour.add.title": "Ajouter des proches",
   "tour.add.body": "Zoome sur une carte sélectionnée et des + en pointillés apparaissent autour : un parent au-dessus, un enfant en dessous, un ou une partenaire à droite, un frère ou une sœur à gauche. Seul un nom est nécessaire.",
   "tour.panel.title": "La page d’une personne",

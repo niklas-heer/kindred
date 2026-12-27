@@ -187,7 +187,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     const b = layout.bounds;
     const m = margins(a.w);
     const aw = a.r - a.l - 2 * m.x, ah = a.b - a.t - 2 * m.y;
-    const k = Math.min(1, Math.max(0.04, Math.min(aw / b.w, ah / b.h)));
+    const k = Math.min(1, aw / b.w, ah / b.h);
     animateTo({ k, x: a.l + m.x + aw / 2 - (b.x + b.w / 2) * k, y: a.t + m.y + ah / 2 - (b.y + b.h / 2) * k });
   }, [layout, animateTo, area]);
 

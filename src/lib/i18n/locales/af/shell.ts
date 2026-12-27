@@ -95,6 +95,7 @@ export default {
   "shell.cmd.viewFamily": "Aansig: Familie (sandloper)",
   "shell.cmd.viewDynasty": "Aansig: Dinastieboom",
   "shell.cmd.viewAncestors": "Aansig: Voorouers",
+  "shell.cmd.viewWhole": "Aansig: Hele familie",
   "shell.cmd.goMe": "Gaan na my",
   "shell.cmd.goHome": "Gaan terug na die beginpunt",
   "shell.cmd.almanac": "Maak die almanak oop",

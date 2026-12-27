@@ -94,6 +94,7 @@ export default {
   "shell.cmd.viewFamily": "Vista: Famiglia (clessidra)",
   "shell.cmd.viewDynasty": "Vista: Albero dinastico",
   "shell.cmd.viewAncestors": "Vista: Antenati",
+  "shell.cmd.viewWhole": "Vista: Tutta la famiglia",
   "shell.cmd.goMe": "Vai alla mia scheda",
   "shell.cmd.goHome": "Vai alla home",
   "shell.cmd.almanac": "Apri l’Almanacco",

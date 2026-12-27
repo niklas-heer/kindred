@@ -9,7 +9,7 @@ export function HelpCard({ onClose }: { onClose: () => void }) {
     ['← →', 'tp.k.neighbour'],
     ['↑ ↓', 'tp.k.parentChild'],
     ['⌘K or /', 'tp.k.find'],
-    ['1 2 3', 'tp.k.views'],
+    ['1 2 3 4', 'tp.k.views'],
     ['L', 'tp.k.lens'],
     ['C', 'tp.k.centre'],
     ['F', 'tp.k.fit'],

@@ -94,6 +94,7 @@ export default {
   "shell.cmd.viewFamily": "表示：家族（砂時計）",
   "shell.cmd.viewDynasty": "表示：系譜",
   "shell.cmd.viewAncestors": "表示：先祖",
+  "shell.cmd.viewWhole": "表示：家族全員",
   "shell.cmd.goMe": "自分へ移動",
   "shell.cmd.goHome": "ホームへ",
   "shell.cmd.almanac": "暦を開く",

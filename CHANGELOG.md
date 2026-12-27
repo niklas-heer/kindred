@@ -9,6 +9,12 @@ moving to before you upgrade ([docs/self-host.md](docs/self-host.md), "Upgrading
 
 Changes on `main` since 2.8.1. They are not in a release yet.
 
+### Added
+- **Whole family**, a fourth view of the tree, draws everyone in the family at once, whoever is selected: both sides, everyone's partners, families with no known link to the rest, and people linked to nobody. Everyone has one card of their own. Someone who married into another branch is repeated under their own parents, so both links show. Open it from the toolbar, with `4`, or from ⌘K. Asked for by [@tomwllnr](https://github.com/tomwllnr) in [#20](https://github.com/niklas-heer/kindred/issues/20).
+
+### Changed
+- **Fit** shows the whole tree however wide it is. It used to stop at 4 % and cut off the sides of a very large one.
+
 ## [2.8.1] - 2026-12-27
 
 Fixes for the **Import & export** page and three-digit years, and a security update for people who work on Kindred's code. No database or setting changes. See the [release notes](docs/releases/v2.8.1.md).
