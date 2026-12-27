@@ -21,13 +21,12 @@ the first account exists. Invite everyone else from the Access page.
 The app listens only on this machine (`127.0.0.1`). To reach it from other devices, use HTTPS (below): passkeys
 do not work on a plain address other than `localhost`.
 
-### With a published image (from the next release)
+### With a published image
 
-From the next release, each version tag publishes a ready-made image for amd64 and arm64 to
-`ghcr.io/niklas-heer/kindred`, tagged with the version (`2.1.0`, without the `v`) and `latest`. Until then, no image exists
-there and you build from source as above. The image is built without the offline place search (see below). With it you need no
-checkout and no build tools. Save this as `compose.yaml` next to a `.env` made from [`.env.example`](../.env.example), and put
-the version you chose in place of `<version>`:
+Since 2.1.0, each release publishes a ready-made image for amd64 and arm64 to `ghcr.io/niklas-heer/kindred`, tagged with the
+version (`2.9.0`, without the `v`) and `latest`. The image is built without the offline place search (see below). With it you
+need no checkout and no build tools. Save this as `compose.yaml` next to a `.env` made from
+[`.env.example`](../.env.example), and put the version you chose in place of `<version>`:
 
 ```yaml
 services:
@@ -48,7 +47,6 @@ volumes:
 
 Then `docker compose up -d`. To upgrade, change the tag and run `docker compose pull && docker compose up -d` (read the
 changelog first, see "Upgrades"). Use the repository's own `compose.yaml` instead if you want the HTTPS profile with Caddy.
-This file was written from the repository's `compose.yaml` and could not be run before the first image exists.
 
 ## What it needs
 
@@ -777,7 +775,7 @@ Upgrade to a release, not to whatever `main` holds today. Releases are tags (`v2
    Without Docker: check out the tag, then `mise install && npm install && mise run build:node`, and restart `mise run start`.
 4. **Check** that `docker compose ps` shows "healthy" and that people can sign in.
 
-From the next release, a prebuilt image is published for each tag. With it, step 3 is to set the new tag in your compose file
+With the published image, step 3 is to set the new tag in your compose file
 (see "Quick start with Docker") and run `docker compose pull && docker compose up -d`. Until you do, the image you run does not change.
 
 The operator console's Updates tab says this too: with the update check on, it names the newer release, the image tag to set

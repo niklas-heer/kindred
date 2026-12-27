@@ -183,7 +183,7 @@ docker compose up -d --build   # then open http://localhost:4901/setup
 ```
 
 Create the first account with a passkey. The first account becomes steward of every family that exists, and you invite
-everyone else from the Access page. Passkeys need HTTPS or `localhost`. From the next release, a ready-made image
+everyone else from the Access page. Passkeys need HTTPS or `localhost`. A ready-made image
 (`ghcr.io/niklas-heer/kindred`) skips the build: see [docs/self-host.md](docs/self-host.md).
 
 To work on Kindred, or to run it from source, you need [mise](https://mise.jdx.dev), which installs the right version of Node:
@@ -202,7 +202,7 @@ families from `mise run data` appear after you create the first account.
 Kindred's own accounts (the default) need nothing more than HTTPS: passkeys, and whichever other ways in the operator turns on
 in the console. `KINDRED_AUTH=cloudflare-access` hands sign-in to a Cloudflare Access policy you manage instead.
 
-- **Docker**, on your own machine or server: `docker compose up -d --build` (or, from the next release, a published image), then open <http://localhost:4901/setup>. Each family is a SQLite file. See [docs/self-host.md](docs/self-host.md), which also covers HTTPS, backups and reminders.
+- **Docker**, on your own machine or server: `docker compose up -d --build` (or use the published image), then open <http://localhost:4901/setup>. Each family is a SQLite file. See [docs/self-host.md](docs/self-host.md), which also covers HTTPS, backups and reminders.
 - **Node**, without a container: `mise run build:node && mise run start`, on Node 26.
 - **Cloudflare**, with Workers, Durable Objects and R2 and no server to look after: each family gets its own storage when it
   is made, with no redeploy, and can be kept in the EU. See [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md), or
